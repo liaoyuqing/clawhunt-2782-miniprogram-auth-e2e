@@ -40,7 +40,7 @@
     wechatide -c ide open_project_window --project <本工程绝对路径>
     node scripts/e2e-live.mjs <本工程绝对路径>
 
-它用 `wechatide` 的 automator 客户端逐步驱动同一台模拟器，把 44 条核对项按 AC 编号写进 `docs/checks/ac-live.log`，退出码 0 表示全部通过。
+它用 `wechatide` 的 automator 客户端逐步驱动同一台模拟器，把 42 条核对项按 AC 编号写进 `docs/checks/ac-live.log`，退出码 0 表示全部通过。
 
 **路径二：miniprogram-automator（需要本机 CLI 支持 --auto-port）**
 
@@ -53,7 +53,7 @@
 
 ## 三、本地 mock server
 
-npm run mock 会启动一个仅用 Node 内置 http 模块实现的 mock server，无任何第三方依赖。监听端口由操作系统在启动时**随机分配**，实际端口在启动后打印到标准输出，仓库内不写死任何端口号或地址。接口契约见下节，与小程序内置适配器调用的是同一份路由实现，保证「页面上跑的判定」和「用例断言的判定」完全一致。
+npm run mock 会启动一个仅用 Node 内置 http 模块实现的 mock server，无任何第三方依赖。监听端口由操作系统在启动时**随机分配**，实际端口在启动后打印到标准输出，仓库内不写死任何端口号或地址。接口契约见下节，与小程序内置适配器调用的是同一份路由实现，保证页面上跑的判定与用例核对的判定完全一致。
 
 ## 四、接口契约
 
@@ -122,7 +122,7 @@ npm run mock 会启动一个仅用 Node 内置 http 模块实现的 mock server�
 docs/checks/ac-states.log 是机器可读证据表，固定字段为 AC编号｜状态项｜期望值｜实测值｜证据文件，覆盖 AC1–AC4。期望值取自构造数据，实测值取自真实运行结果，两者不一致即为失败。
 
 docs/checks/ac-live.log 是**模拟器真跑**的逐项核对结果，由 `scripts/e2e-live.mjs` 在微信开发者工具模拟器上真实点击、输入、导航后写出，
-字段同样为 AC编号｜状态项｜期望值｜实测值｜结论，共 40 条：AC1 状态断言 9 条、AC2 驳回与重新提交 8 条、AC3 覆盖率 9 条、AC4 截图定格状态 12 条、运行期 console 2 条。
+字段同样为 AC编号｜状态项｜期望值｜实测值｜结论，共 42 条：AC1 匹配链路 11 条、AC2 驳回与重新提交 8 条、AC3 覆盖率 9 条、AC4 截图定格状态 12 条、运行期 console 2 条。
 配套的 `docs/checks/ac-console.log` 是同一次真跑中模拟器 console 的全量输出，用于证明运行期没有 error 与 warn。
 
 docs/e2e/auth-run-report.md 记录两条端到端路径在交付环境的实际可用情况：wechatide 路径的实跑结果与耗时，以及 miniprogram-automator 路径因本机 CLI 不接受 `--auto-port` 而无法启动的事实。

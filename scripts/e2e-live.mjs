@@ -102,6 +102,14 @@ async function main() {
   record("AC1", "不匹配路径-认证状态 resultStatus", "pending_manual", await dataOf("resultStatus"));
   record("AC1", "不匹配路径-结果提示含人工核对", true, String(await dataOf("resultTip")).includes("人工核对"));
 
+  // 匹配结论的完整链路必须可核对：授权桩返回的号码 → 构造联系人里的号码 → decideApply 归一比对。
+  // 页面 data 上的 phone 是授权桩原值（11 位连号），phoneMasked 是它按掩码规则渲染的结果。
+  await nav("/pages/auth/index?case=matched");
+  await tap("#authorize");
+  const stubPhone = await dataOf("phone");
+  record("AC1", "授权桩返回号码与构造联系人 ct-0001 同号", "10000000000", stubPhone);
+  record("AC1", "掩码由同一号码按 3+4+4 规则生成", "100****0000", await textOf("#phone-masked"));
+
   // 跨页读真实状态：两个会员的认证状态写在同一份数据仓里，改页面不改判定。
   await nav("/pages/mine/index?member_id=mm-0001");
   record("AC1", "匹配会员「我的」页状态", "pending", await dataOf("status"));
