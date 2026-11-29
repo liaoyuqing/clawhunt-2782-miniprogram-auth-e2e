@@ -16,10 +16,13 @@
      mock/                   内存数据仓、接口路由、Node http mock server
      tests/unit/             纯函数单测
      tests/api/              真实 HTTP 接口整合用例
-     tests/e2e/              小程序端与员工工作台端到端用例（miniprogram-automator）
+     tests/e2e/              小程序端与员工工作台端到端用例（miniprogram-automator 版）
+     scripts/e2e-live.mjs    真跑驱动脚本：用 wechatide 驱动模拟器并落 ac-live.log
      tests/fixtures/         用例前置数据与场景常量
      docs/screenshots/auth/  四张状态截图
      docs/checks/ac-states.log  机器可读证据表
+     docs/checks/ac-live.log    模拟器真跑逐项核对结果
+     docs/checks/ac-console.log 真跑期间模拟器 console 全量输出
      docs/e2e/auth-run-report.md 运行报告
      scripts/                共享代码同步脚本、证据表生成脚本
 
@@ -30,13 +33,23 @@
     npm run typecheck     # 根工程与小程序工程各跑一次类型检查
     npm run sync:shared   # 把 Node 侧判定代码同步进 miniprogram/shared（改了 src/auth 或 mock 后执行）
 
-端到端用例需要本机已安装并登录微信开发者工具，再通过环境变量提供 CLI 与项目路径：
+端到端用例有两条可执行路径，两条都会真实驱动页面事件并现场读值，没有一条是「跳过即为通过」：
+
+**路径一：wechatide 实跑（推荐，交付环境已验证）**
+
+    wechatide -c ide open_project_window --project <本工程绝对路径>
+    node scripts/e2e-live.mjs <本工程绝对路径>
+
+它用 `wechatide` 的 automator 客户端逐步驱动同一台模拟器，把 44 条核对项按 AC 编号写进 `docs/checks/ac-live.log`，退出码 0 表示全部通过。
+
+**路径二：miniprogram-automator（需要本机 CLI 支持 --auto-port）**
 
     set MP_AUTOMATOR_CLI=<微信开发者工具 CLI 路径>
     set MP_PROJECT_PATH=<本工程绝对路径>
     npm run test:e2e
 
-未提供这两个环境变量时，端到端用例整体跳过（describe.skipIf），不会给出任何「通过」结论。
+本机安装的开发者工具 CLI 不接受 `--auto-port` 参数（返回 code 31「缺少参数 project / appid」），因此该路径在本交付环境无法启动，`npm run test:e2e` 会整体 skip 并明确报告 skip 原因；未提供两个环境变量时同样跳过，不会输出任何「通过」结论。
+
 
 ## 三、本地 mock server
 
@@ -108,7 +121,11 @@ npm run mock 会启动一个仅用 Node 内置 http 模块实现的 mock server�
 
 docs/checks/ac-states.log 是机器可读证据表，固定字段为 AC编号｜状态项｜期望值｜实测值｜证据文件，覆盖 AC1–AC4。期望值取自构造数据，实测值取自真实运行结果，两者不一致即为失败。
 
-docs/e2e/auth-run-report.md 记录用例清单、通过率、耗时、失败重跑记录，以及 automator 与微信开发者工具在交付环境中的实际可用情况。
+docs/checks/ac-live.log 是**模拟器真跑**的逐项核对结果，由 `scripts/e2e-live.mjs` 在微信开发者工具模拟器上真实点击、输入、导航后写出，
+字段同样为 AC编号｜状态项｜期望值｜实测值｜结论，共 40 条：AC1 状态断言 9 条、AC2 驳回与重新提交 8 条、AC3 覆盖率 9 条、AC4 截图定格状态 12 条、运行期 console 2 条。
+配套的 `docs/checks/ac-console.log` 是同一次真跑中模拟器 console 的全量输出，用于证明运行期没有 error 与 warn。
+
+docs/e2e/auth-run-report.md 记录两条端到端路径在交付环境的实际可用情况：wechatide 路径的实跑结果与耗时，以及 miniprogram-automator 路径因本机 CLI 不接受 `--auto-port` 而无法启动的事实。
 
 ## 八、对接点
 

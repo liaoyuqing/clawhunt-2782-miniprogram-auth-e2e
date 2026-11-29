@@ -1,0 +1,43 @@
+AC编号 | 状态项 | 期望值 | 实测值 | 结论
+AC1 | 匹配路径-页面阶段 stage | "pending" | "pending" | PASS
+AC1 | 匹配路径-认证状态 resultStatus | "pending" | "pending" | PASS
+AC1 | 匹配路径-结果提示含审核中 | true | true | PASS
+AC1 | 不匹配路径-认证状态 resultStatus | "pending_manual" | "pending_manual" | PASS
+AC1 | 不匹配路径-结果提示含人工核对 | true | true | PASS
+AC1 | 匹配会员「我的」页状态 | "pending" | "pending" | PASS
+AC1 | 匹配会员状态徽标文案 | "审核中" | "审核中" | PASS
+AC1 | 不匹配会员「我的」页状态 | "pending_manual" | "pending_manual" | PASS
+AC1 | 不匹配会员状态徽标文案 | "待人工核对" | "待人工核对" | PASS
+AC2 | 工作台待审队列包含 mm-0001 | true | true | PASS
+AC2 | 驳回回执 actionTip 含已驳回 | true | true | PASS
+AC2 | 驳回后会员状态 | "rejected" | "rejected" | PASS
+AC2 | 驳回原因原样回显 | "职务与在职信息不符" | "职务与在职信息不符" | PASS
+AC2 | 驳回后允许重新提交 canResubmit | true | true | PASS
+AC2 | 重新提交后状态回到 pending | "pending" | "pending" | PASS
+AC2 | 重新提交后驳回原因清空 | "" | "" | PASS
+AC2 | 重新提交回执文案 | "已重新提交，等待员工审核" | "已重新提交，等待员工审核" | PASS
+AC3 | 覆盖率分子 certified | 5 | 5 | PASS
+AC3 | 覆盖率分母 total（已排除注销） | 12 | 12 | PASS
+AC3 | 覆盖率 rate 保留四位 | 0.4167 | 0.4167 | PASS
+AC3 | 覆盖率展示文本 | "5 / 12 = 0.4167" | "5 / 12 = 0.4167" | PASS
+AC3 | 待人工核对队列包含 mm-0002 | true | true | PASS
+AC3 | 待人工核对队列不含已匹配的 mm-0001 | false | false | PASS
+AC3 | 审核通过回执 actionTip 含已审核通过 | true | true | PASS
+AC3 | 审核通过后 certified 变为 6 | 6 | 6 | PASS
+AC3 | 审核通过后 rate 变为 0.5 | 0.5 | 0.5 | PASS
+AC4 | 截图1 授权页-阶段 | "authorize" | "authorize" | PASS
+AC4 | 截图1 授权页-授权按钮文案 | "手机号快捷授权" | "手机号快捷授权" | PASS
+AC4 | 截图2 选企业-阶段 | "company" | "company" | PASS
+AC4 | 截图2 选企业-手机号已掩码 | true | true | PASS
+AC4 | 截图2 选企业-关键词默认筛选后条数 | 1 | 1 | PASS
+AC4 | 截图2 选企业-选中企业名 | "示例乙科技有限公司（虚构）" | "示例乙科技有限公司（虚构）" | PASS
+AC4 | 截图3 审核中-提交后阶段 | "pending" | "pending" | PASS
+AC4 | 截图3 审核中-结果状态 | "pending" | "pending" | PASS
+AC4 | 截图3 审核中-当前页路由 | "pages/auth/index" | "pages/auth/index" | PASS
+AC4 | 截图4 已认证-会员认证状态 | "certified" | "certified" | PASS
+AC4 | 截图4 已认证-徽标文案 | "已认证" | "已认证" | PASS
+AC4 | 截图4 已认证-权益提示文案 | true | true | PASS
+ENV | 模拟器 console 无 error 与 warn | 0 | 0 | PASS
+ENV | 模拟器 console 总行数大于 0 | true | true | PASS
+
+核对项合计 40 条，PASS 40 条，FAIL 0 条。
