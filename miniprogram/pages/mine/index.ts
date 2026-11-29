@@ -73,7 +73,7 @@ Page({
         memberId,
         companyId: "co-0001",
         position: "招商主管",
-        phone: matched ? "13900000000" : "13900000001"
+        phone: matched ? "10000000000" : "10000000001"
       });
     }
     if (stage === "certified") {

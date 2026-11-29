@@ -11,8 +11,8 @@ export const MEMBER_A = "mm-0001";
 export const MEMBER_B = "mm-0002";
 export const MEMBER_C = "mm-0003";
 
-export const PHONE_MATCHED = "13900000000";
-export const PHONE_MISMATCHED = "13900000001";
+export const PHONE_MATCHED = "10000000000";
+export const PHONE_MISMATCHED = "10000000001";
 
 /** 员工驳回时填写的原因原文，会员端「我的」页必须原样展示。 */
 export const REJECT_REASON = "职务与在职信息不符";
@@ -74,20 +74,20 @@ const CERTIFIED_AT = "2026-10-01T02:00:00.000Z";
 export function makeContacts(): Contact[] {
   return [
     { id: "ct-0001", siteId: SITE_ID, companyId: COMPANY_A, phone: PHONE_MATCHED, displayName: "联系人甲（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: false },
-    { id: "ct-0002", siteId: SITE_ID, companyId: COMPANY_A, phone: "13900000002", displayName: "联系人乙（虚构）", certified: true, certifiedAt: CERTIFIED_AT, memberId: "mm-9002", resigned: false },
-    { id: "ct-0003", siteId: SITE_ID, companyId: COMPANY_A, phone: "13900000003", displayName: "联系人丙（虚构）", certified: true, certifiedAt: CERTIFIED_AT, memberId: "mm-9003", resigned: false },
-    { id: "ct-0004", siteId: SITE_ID, companyId: COMPANY_B, phone: "13900000004", displayName: "联系人丁（虚构）", certified: true, certifiedAt: CERTIFIED_AT, memberId: "mm-9004", resigned: false },
-    { id: "ct-0005", siteId: SITE_ID, companyId: COMPANY_B, phone: "13900000005", displayName: "联系人戊（虚构）", certified: true, certifiedAt: CERTIFIED_AT, memberId: "mm-9005", resigned: false },
-    { id: "ct-0006", siteId: SITE_ID, companyId: COMPANY_B, phone: "13900000006", displayName: "联系人己（虚构）", certified: true, certifiedAt: CERTIFIED_AT, memberId: "mm-9006", resigned: false },
-    { id: "ct-0007", siteId: SITE_ID, companyId: "co-0003", phone: "13900000007", displayName: "联系人庚（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: false },
-    { id: "ct-0008", siteId: SITE_ID, companyId: "co-0003", phone: "13900000008", displayName: "联系人辛（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: false },
-    { id: "ct-0009", siteId: SITE_ID, companyId: "co-0003", phone: "13900000009", displayName: "联系人壬（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: false },
-    { id: "ct-0010", siteId: SITE_ID, companyId: "co-0003", phone: "13900000010", displayName: "联系人癸（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: false },
-    { id: "ct-0011", siteId: SITE_ID, companyId: COMPANY_A, phone: "13900000011", displayName: "联系人子（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: false },
-    { id: "ct-0012", siteId: SITE_ID, companyId: COMPANY_A, phone: "13900000012", displayName: "联系人丑（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: false },
-    { id: "ct-0013", siteId: SITE_ID, companyId: COMPANY_A, phone: "13900000013", displayName: "已注销甲（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: true },
-    { id: "ct-0014", siteId: SITE_ID, companyId: COMPANY_B, phone: "13900000014", displayName: "已注销乙（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: true },
-    { id: "ct-0015", siteId: SITE_ID, companyId: "co-0003", phone: "13900000015", displayName: "已注销丙（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: true }
+    { id: "ct-0002", siteId: SITE_ID, companyId: COMPANY_A, phone: "10000000002", displayName: "联系人乙（虚构）", certified: true, certifiedAt: CERTIFIED_AT, memberId: "mm-9002", resigned: false },
+    { id: "ct-0003", siteId: SITE_ID, companyId: COMPANY_A, phone: "10000000003", displayName: "联系人丙（虚构）", certified: true, certifiedAt: CERTIFIED_AT, memberId: "mm-9003", resigned: false },
+    { id: "ct-0004", siteId: SITE_ID, companyId: COMPANY_B, phone: "10000000004", displayName: "联系人丁（虚构）", certified: true, certifiedAt: CERTIFIED_AT, memberId: "mm-9004", resigned: false },
+    { id: "ct-0005", siteId: SITE_ID, companyId: COMPANY_B, phone: "10000000005", displayName: "联系人戊（虚构）", certified: true, certifiedAt: CERTIFIED_AT, memberId: "mm-9005", resigned: false },
+    { id: "ct-0006", siteId: SITE_ID, companyId: COMPANY_B, phone: "10000000006", displayName: "联系人己（虚构）", certified: true, certifiedAt: CERTIFIED_AT, memberId: "mm-9006", resigned: false },
+    { id: "ct-0007", siteId: SITE_ID, companyId: "co-0003", phone: "10000000007", displayName: "联系人庚（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: false },
+    { id: "ct-0008", siteId: SITE_ID, companyId: "co-0003", phone: "10000000008", displayName: "联系人辛（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: false },
+    { id: "ct-0009", siteId: SITE_ID, companyId: "co-0003", phone: "10000000009", displayName: "联系人壬（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: false },
+    { id: "ct-0010", siteId: SITE_ID, companyId: "co-0003", phone: "10000000010", displayName: "联系人癸（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: false },
+    { id: "ct-0011", siteId: SITE_ID, companyId: COMPANY_A, phone: "10000000011", displayName: "联系人子（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: false },
+    { id: "ct-0012", siteId: SITE_ID, companyId: COMPANY_A, phone: "10000000012", displayName: "联系人丑（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: false },
+    { id: "ct-0013", siteId: SITE_ID, companyId: COMPANY_A, phone: "10000000013", displayName: "已注销甲（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: true },
+    { id: "ct-0014", siteId: SITE_ID, companyId: COMPANY_B, phone: "10000000014", displayName: "已注销乙（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: true },
+    { id: "ct-0015", siteId: SITE_ID, companyId: "co-0003", phone: "10000000015", displayName: "已注销丙（虚构）", certified: false, certifiedAt: null, memberId: null, resigned: true }
   ];
 }
 

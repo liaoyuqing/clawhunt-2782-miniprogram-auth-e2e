@@ -22,7 +22,7 @@ export interface PhoneStubOptions {
 
 const STUB_CODE = "stub-code-not-a-real-credential";
 
-/** 固定号码来源：匹配用例 13900000000，不匹配用例 13900000001。 */
+/** 固定号码来源：匹配用例 10000000000，不匹配用例 10000000001。 */
 export function phoneForCase(matched: boolean): string {
   return matched ? PHONE_MATCHED : PHONE_MISMATCHED;
 }

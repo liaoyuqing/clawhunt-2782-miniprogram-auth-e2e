@@ -43,8 +43,8 @@ function ctx(overrides: Partial<ApplyContextLike> = {}): ApplyContextLike {
 
 describe("手机号归一与校验", () => {
   it("去掉空格、连字符与括号", () => {
-    expect(normalizePhone(" 139-0000 0000 ")).toBe("13900000000");
-    expect(normalizePhone("(139) 0000-0000")).toBe("13900000000");
+    expect(normalizePhone(" 100-0000 0000 ")).toBe("10000000000");
+    expect(normalizePhone("(100) 0000-0000")).toBe("10000000000");
   });
 
   it("接受 1 开头共 11 位的虚构号码", () => {
@@ -53,7 +53,7 @@ describe("手机号归一与校验", () => {
   });
 
   it("拒绝位数不足与非法字符号码", () => {
-    expect(isValidPhone("1390000000")).toBe(false);
+    expect(isValidPhone("1000000000")).toBe(false);
     expect(isValidPhone("23900000000")).toBe(false);
     expect(isValidPhone("")).toBe(false);
   });
