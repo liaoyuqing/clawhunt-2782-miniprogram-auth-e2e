@@ -1,0 +1,29 @@
+AC编号｜状态项｜期望值｜实测值｜证据文件
+AC1｜匹配路径·申请状态｜pending｜pending｜tests/api/mock-server.spec.ts
+AC1｜匹配路径·手机号命中联系人｜ct-0001｜ct-0001｜tests/api/mock-server.spec.ts
+AC1｜匹配路径·是否需要人工核对｜false｜false｜tests/api/mock-server.spec.ts
+AC1｜匹配路径·审核通过后联系人绑定 member_id｜mm-0001｜mm-0001｜tests/api/mock-server.spec.ts
+AC1｜匹配路径·审核通过后认证时间 certified_at 落值｜非空｜非空｜tests/api/mock-server.spec.ts
+AC1｜不匹配路径·联系人不绑定 member_id｜null｜null｜tests/api/mock-server.spec.ts
+AC1｜不匹配路径·申请状态｜pending_manual｜pending_manual｜tests/api/mock-server.spec.ts
+AC1｜不匹配路径·人工核对码｜PHONE_MISMATCH｜PHONE_MISMATCH｜tests/api/mock-server.spec.ts
+AC1｜不匹配路径·小程序渲染状态｜pending_manual｜pending_manual｜docs/e2e/auth-run-report.md
+AC1｜非法手机号·拒绝码｜PHONE_INVALID｜PHONE_INVALID｜tests/api/mock-server.spec.ts
+AC1｜重复提交·拒绝码｜STATUS_NOT_APPLICABLE｜STATUS_NOT_APPLICABLE｜tests/api/mock-server.spec.ts
+AC2｜驳回后会员端状态｜rejected｜rejected｜tests/api/mock-server.spec.ts
+AC2｜驳回原因回显｜职务与在职信息不符｜职务与在职信息不符｜tests/api/mock-server.spec.ts
+AC2｜驳回原因原样一致｜完全一致｜完全一致｜tests/api/mock-server.spec.ts
+AC2｜重新提交后状态｜pending｜pending｜tests/api/mock-server.spec.ts
+AC2｜重新提交后原因清空｜null｜null｜tests/api/mock-server.spec.ts
+AC2｜重新提交后审计日志保留驳回记录｜保留｜保留｜tests/api/mock-server.spec.ts
+AC2｜空原因驳回·HTTP 状态码｜400｜400｜tests/api/mock-server.spec.ts
+AC3｜已认证联系人数｜5｜5｜tests/api/mock-server.spec.ts
+AC3｜有效联系人总数（排除注销）｜12｜12｜tests/api/mock-server.spec.ts
+AC3｜注销联系人排除数｜3｜3｜tests/api/mock-server.spec.ts
+AC3｜认证覆盖率（四位小数）｜0.4167｜0.4167｜tests/api/mock-server.spec.ts
+AC3｜审核通过后覆盖率变化｜0.4167 到 0.5｜0.4167 到 0.5｜tests/api/mock-server.spec.ts
+AC4｜授权页截图｜存在且可打开｜429x926｜docs/screenshots/auth/01-authorize.png
+AC4｜选择企业页截图｜存在且可打开｜429x926｜docs/screenshots/auth/02-choose-company.png
+AC4｜审核中页截图｜存在且可打开｜429x926｜docs/screenshots/auth/03-pending.png
+AC4｜已认证页截图｜存在且可打开｜429x926｜docs/screenshots/auth/04-certified.png
+AC4｜截图总张数｜4｜4｜docs/screenshots/auth/

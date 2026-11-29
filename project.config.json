@@ -1,0 +1,30 @@
+{
+  "compileType": "miniprogram",
+  "miniprogramRoot": "miniprogram/",
+  "projectname": "clawhunt-2782-miniprogram-auth-e2e",
+  "description": "会员空间平台 · 小程序会员认证申请到员工审核通过的 e2e 用例工程（全部虚构数据）",
+  "appid": "wxe31bc806057b0c24",
+  "libVersion": "3.9.3",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": false,
+    "useCompilerPlugins": ["typescript"],
+    "ignoreDevUnusedFiles": false,
+    "checkInvalidKey": true
+  },
+  "condition": {
+    "miniprogram": {
+      "list": [
+        { "name": "认证申请-手机号匹配", "pathName": "pages/auth/index", "query": "case=matched", "scene": 1001 },
+        { "name": "认证申请-手机号不匹配", "pathName": "pages/auth/index", "query": "case=mismatch", "scene": 1001 },
+        { "name": "驳回后重新提交", "pathName": "pages/auth/index", "query": "case=rejected", "scene": 1001 },
+        { "name": "我的-审核中", "pathName": "pages/mine/index", "query": "member_id=mm-0001&stage=pending", "scene": 1001 },
+        { "name": "我的-已认证", "pathName": "pages/mine/index", "query": "member_id=mm-0001&stage=certified", "scene": 1001 },
+        { "name": "工作台-认证审核", "pathName": "pages/console/certifications/index", "query": "", "scene": 1001 }
+      ]
+    }
+  }
+}

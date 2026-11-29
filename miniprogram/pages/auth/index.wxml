@@ -1,0 +1,74 @@
+<view class="page">
+  <view class="card">
+    <view class="card-title">会员认证</view>
+    <view class="card-desc">完成企业认证后可参与资源对接与商机流转。本页数据为虚构测试数据。</view>
+    <view class="row">
+      <view>
+        <view class="row-title">当前场景</view>
+        <view class="row-sub">{{caseLabel}}</view>
+      </view>
+      <view class="badge badge-manual" id="case-badge" data-testid="case-badge">{{caseType}}</view>
+    </view>
+  </view>
+
+  <!-- 步骤一：授权 -->
+  <view class="card" wx:if="{{stage === 'authorize'}}">
+    <view class="card-title">第一步 · 授权手机号</view>
+    <view class="card-desc">用微信绑定手机号确认身份，中台会拿它与会员企业联系人做匹配。</view>
+    <button class="btn-primary" id="authorize" data-testid="authorize" bindtap="onAuthorize">手机号快捷授权</button>
+    <view class="tip">测试环境由授权桩返回固定虚构号码，不涉及任何真实手机号。</view>
+  </view>
+
+  <!-- 步骤二：选企业 -->
+  <view class="card" wx:if="{{stage !== 'authorize'}}">
+    <view class="row">
+      <view>
+        <view class="row-title">已授权手机号</view>
+        <view class="row-sub" id="phone-masked" data-testid="phone-masked">{{phoneMasked}}</view>
+      </view>
+      <view class="badge badge-certified">授权成功</view>
+    </view>
+    <view class="tip">授权方式：{{authMode}}</view>
+  </view>
+
+  <view class="card" wx:if="{{stage === 'company'}}">
+    <view class="card-title">第二步 · 选择企业</view>
+    <view class="card-desc">搜索你所在的企业，选中后再填写职务。</view>
+    <input class="field-input" id="company-keyword" data-testid="company-keyword" value="{{keyword}}" placeholder="输入企业名称或拼音首字母" bindinput="onKeywordInput" />
+    <view class="row" wx:for="{{companies}}" wx:key="id" data-testid="company-row">
+      <view>
+        <view class="row-title">{{item.name}}</view>
+        <view class="row-sub mono">{{item.id}}</view>
+      </view>
+      <button class="btn-ghost" id="pick-{{item.id}}" data-testid="pick-company" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="onSelectCompany">选择</button>
+    </view>
+    <view class="tip">共 {{companies.length}} 家匹配结果</view>
+  </view>
+
+  <view class="card" wx:if="{{stage === 'form' || stage === 'pending'}}">
+    <view class="card-title">第三步 · 填写职务</view>
+    <view class="row">
+      <view>
+        <view class="row-title">认证企业</view>
+        <view class="row-sub" id="picked-company" data-testid="picked-company">{{selectedCompanyName}}</view>
+      </view>
+    </view>
+    <view class="field-label">你的职务</view>
+    <input class="field-input" id="position" data-testid="position" value="{{position}}" placeholder="例如：招商主管" bindinput="onPositionInput" />
+    <button class="btn-primary" id="submit-auth" data-testid="submit-auth" bindtap="onSubmit" loading="{{submitting}}">提交认证申请</button>
+    <view class="tip" wx:if="{{errorMsg}}" id="form-error" data-testid="form-error">{{errorMsg}}</view>
+  </view>
+
+  <!-- 提交后的状态 -->
+  <view class="card" wx:if="{{stage === 'pending'}}">
+    <view class="row">
+      <view>
+        <view class="row-title">认证状态</view>
+        <view class="row-sub" id="result-tip" data-testid="result-tip">{{resultTip}}</view>
+      </view>
+      <view class="badge {{resultStatus === 'pending' ? 'badge-pending' : 'badge-manual'}}" id="result-status" data-testid="result-status">{{resultStatus}}</view>
+    </view>
+    <button class="btn-ghost" id="go-mine" data-testid="go-mine" bindtap="goMine">去「我的」查看</button>
+    <button class="btn-ghost" id="go-console" data-testid="go-console" bindtap="goConsole">打开员工工作台审核</button>
+  </view>
+</view>

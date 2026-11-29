@@ -1,0 +1,25 @@
+{
+  "generatedBy": "scripts/sync-shared.mjs",
+  "source": [
+    {
+      "from": "src/auth/types.ts",
+      "to": "miniprogram/shared/auth/types.ts"
+    },
+    {
+      "from": "src/auth/state.ts",
+      "to": "miniprogram/shared/auth/state.ts"
+    },
+    {
+      "from": "mock/seed.ts",
+      "to": "miniprogram/shared/data/seed.ts"
+    },
+    {
+      "from": "mock/store.ts",
+      "to": "miniprogram/shared/data/store.ts"
+    },
+    {
+      "from": "mock/router.ts",
+      "to": "miniprogram/shared/data/router.ts"
+    }
+  ]
+}

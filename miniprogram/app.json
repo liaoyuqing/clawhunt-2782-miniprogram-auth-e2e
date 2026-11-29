@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/auth/index",
+    "pages/mine/index",
+    "pages/console/certifications/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "会员空间",
+    "navigationBarBackgroundColor": "#1d2b3a",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f4f6f9"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
