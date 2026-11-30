@@ -16,6 +16,15 @@
 | AC1 | 跨页 匹配会员状态徽标文案 | 审核中 | 审核中 | tests/e2e/miniprogram/auth-apply.spec.ts |
 | AC1 | 跨页 不匹配会员「我的」页 status | pending_manual | pending_manual | tests/e2e/miniprogram/auth-apply.spec.ts |
 | AC1 | 跨页 不匹配会员状态徽标文案 | 待人工核对 | 待人工核对 | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 主流程 提交后「我的」页进入 pending | pending | pending | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 主流程 pending 阶段 certifiedAt 未写入 | 空字符串 | 空字符串 | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 主流程 pending 阶段 #certified-at 文本 | 未写入 | 未写入 | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 主流程 工作台审核通过回执含「已审核通过」 | true | true | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 主流程 审核通过后「我的」页 status | certified | certified | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 主流程 审核通过后徽标文案 | 已认证 | 已认证 | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 主流程 审核通过后认证企业全名 | 示例乙科技有限公司（虚构） | 示例乙科技有限公司（虚构） | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 主流程 审核通过后 #certified-at 不再是「未写入」 | true | true | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 主流程 审核通过后 #certified-at 长度不小于 10 | true | true | tests/e2e/miniprogram/auth-apply.spec.ts |
 | AC2 | 员工驳回回执 actionTip 含「已驳回」 | true | true | tests/e2e/miniprogram/auth-reject.spec.ts |
 | AC2 | 驳回后会员状态 | rejected | rejected | tests/e2e/miniprogram/auth-reject.spec.ts |
 | AC2 | 驳回原因原样回显 | 职务与在职信息不符 | 职务与在职信息不符 | tests/e2e/miniprogram/auth-reject.spec.ts |
@@ -28,7 +37,18 @@
 | AC3 | 覆盖率 rate 保留四位 | 0.4167 | 0.4167 | tests/e2e/admin/certification-review.spec.ts |
 | AC3 | 覆盖率展示文本 | 5 / 12 = 0.4167 | 5 / 12 = 0.4167 | tests/e2e/admin/certification-review.spec.ts |
 | AC3 | 审核通过后 certified | 6 | 6 | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 分母口径 已注销排除数 resignedExcluded | 3 | 3 | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 分母口径 total + resignedExcluded（全部联系人） | 15 | 15 | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 分母口径 反证 total 不等于把注销计入后的 15 | true | true | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 分母口径 反证 rate 不等于 5/15 的 0.3333 | true | true | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 分母口径 工作台 #coverage-denominator 含「已注销排」 | true | true | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 精度 第一层 rate 精确等于 0.4167 | 0.4167 | 0.4167 | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 精度 第二层 rate 与 5/12 之差不超过 0.00005 | ≤ 0.00005 | 0.00003333 | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 精度 第三层 展示文本为四位小数口径 | 5 / 12 = 0.4167 | 5 / 12 = 0.4167 | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 审核通过后 certified | 6 | 6 | tests/e2e/admin/certification-review.spec.ts |
 | AC3 | 审核通过后 rate | 0.5 | 0.5 | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 审核通过后会员端 status | certified | certified | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 重复读取 coverage 不漂移 | true | true | tests/e2e/admin/certification-review.spec.ts |
 | AC4 | 截图1 授权页 阶段 | authorize | authorize | docs/screenshots/auth/01-authorize.png |
 | AC4 | 截图1 授权按钮文案 | 手机号快捷授权 | 手机号快捷授权 | docs/screenshots/auth/01-authorize.png |
 | AC4 | 截图2 选企业页 阶段 | company | company | docs/screenshots/auth/02-choose-company.png |
@@ -40,4 +60,4 @@
 | AC4 | 截图4 徽标文案 | 已认证 | 已认证 | docs/screenshots/auth/04-certified.png |
 | AC4 | 截图4 权益提示文案含「认证已完成」 | true | true | docs/screenshots/auth/04-certified.png |
 
-以上 34 行全部来自 miniprogram-automator 用例 tests/e2e 下的真实断言结果；同一页面行为另有模拟器逐项旁证 42 条（见 docs/checks/ac-live.log，PASS 42 / FAIL 0）。
+以上各行全部来自 miniprogram-automator 用例 tests/e2e 下的真实断言结果；同一页面行为另有模拟器逐项旁证 42 条（见 docs/checks/ac-live.log，PASS 42 / FAIL 0）。

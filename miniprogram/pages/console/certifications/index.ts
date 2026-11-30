@@ -12,7 +12,7 @@ Page({
     statusFilter: "pending",
     rows: [] as Array<Record<string, string>>,
     filteredRows: [] as Array<Record<string, string>>,
-    coverage: { certified: 0, total: 0, rate: 0 },
+    coverage: { certified: 0, total: 0, rate: 0, resignedExcluded: 0 },
     coverageText: "",
     rejectReason: REJECT_REASON,
     actionTip: "",
@@ -36,7 +36,12 @@ Page({
     const cov = getCoverage(SITE_ID);
     this.setData({
       rows,
-      coverage: { certified: cov.body.certified, total: cov.body.total, rate: cov.body.rate },
+      coverage: {
+        certified: cov.body.certified,
+        total: cov.body.total,
+        rate: cov.body.rate,
+        resignedExcluded: cov.body.resignedExcluded ?? 0
+      },
       coverageText: cov.body.certified + " / " + cov.body.total + " = " + String(cov.body.rate)
     });
   },

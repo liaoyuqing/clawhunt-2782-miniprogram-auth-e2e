@@ -85,7 +85,7 @@ export function rejectCert(memberId: string, reason: string) {
 
 /** 覆盖率。 */
 export function getCoverage(siteId: string) {
-  return call<{ ok: boolean; siteId: string; certified: number; total: number; rate: number }>(
+  return call<{ ok: boolean; siteId: string; certified: number; total: number; rate: number; resignedExcluded: number }>(
     "GET",
     "/api/crm/coverage",
     { site_id: siteId }

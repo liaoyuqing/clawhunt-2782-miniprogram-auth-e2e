@@ -47,7 +47,7 @@ describe("AC2 驳回原因回显与重新提交（miniprogram-automator connect�
 
     // 员工工作台：待审队列里必须有这条申请，驳回后回执含「已驳回」
     await mp.reLaunch("/pages/console/certifications/index?status=pending");
-    await waitForData(mp, "statusFilter", "pending");
+    await waitForData(mp, "statusFilter", "pending", { page: "pages/console/certifications/index" });
     const rows = (await dataOf(mp, "rows")) as Array<{ memberId: string }> | undefined;
     expect(Array.isArray(rows) && rows.some((r) => r.memberId === "mm-0001")).toBe(true);
 
@@ -57,16 +57,16 @@ describe("AC2 驳回原因回显与重新提交（miniprogram-automator connect�
 
     // 会员端「我的」页：状态、原因、可重新提交三项
     await mp.reLaunch("/pages/mine/index?member_id=mm-0001");
-    await waitForData(mp, "status", "rejected");
+    await waitForData(mp, "status", "rejected", { page: "pages/mine/index" });
     expect(await dataOf(mp, "rejectReason")).toBe(REJECT_REASON);
     expect(String(await textOf(mp, "#reject-reason"))).toBe(REJECT_REASON);
     expect(await dataOf(mp, "canResubmit")).toBe(true);
 
     // 重新提交：状态回到 pending，原因清空，回执文案固定
     await tap(mp, "#resubmit");
-    await waitForData(mp, "status", "pending");
+    await waitForData(mp, "status", "pending", { page: "pages/mine/index" });
     expect(await dataOf(mp, "rejectReason")).toBe("");
-    expect(String(await dataOf(mp, "resubmitTip"))).toBe(COPY.resubmitAction.replace("重新提交", "已重新提交，等待员工审核"));
+    expect(String(await dataOf(mp, "resubmitTip"))).toBe(COPY.resubmitTip);
     expect(String(await textOf(mp, "#status-badge"))).toBe("审核中");
   });
 });

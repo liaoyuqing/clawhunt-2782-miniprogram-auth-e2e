@@ -100,19 +100,32 @@ export async function pagePath(mp: MiniProgram): Promise<string> {
 }
 
 /** 轮询页面 data 直到等于期望值；超时抛错并带上最后一次实测值，便于定位。 */
-export async function waitForData(mp: MiniProgram, path: string, expected: unknown, timeoutMs = 20000): Promise<unknown> {
-  const deadline = Date.now() + timeoutMs;
+export async function waitForData(
+  mp: MiniProgram,
+  path: string,
+  expected: unknown,
+  opts: { timeoutMs?: number; page?: string } = {}
+): Promise<unknown> {
+  const deadline = Date.now() + (opts.timeoutMs ?? 20000);
   let last: unknown = undefined;
+  let path0 = "";
   while (Date.now() < deadline) {
     try {
-      last = await dataOf(mp, path);
+      const page = await currentPage(mp);
+      path0 = page.path;
+      // 期望值里带上目标页面路由时，等页面真正切换过去再读 data，避免在旧页面上读不到字段
+      last = await page.data(path);
       if (JSON.stringify(last) === JSON.stringify(expected)) return last;
+      if (opts.page && !path0.includes(opts.page)) last = "<页面 " + path0 + " 不是目标页 " + opts.page + "，读到的 " + path + "=" + JSON.stringify(last) + ">";
     } catch (err) {
       last = "<读取失败：" + (err instanceof Error ? err.message : String(err)) + ">";
     }
     await sleep(150);
   }
-  throw new Error("等待 data." + path + " 变为 " + JSON.stringify(expected) + " 超时，最后一次实测值：" + JSON.stringify(last));
+  throw new Error(
+    "等待 data." + path + " 变为 " + JSON.stringify(expected) + " 超时，最后一次实测值：" + JSON.stringify(last) +
+      (opts.page ? "，当时页面：" + path0 : "")
+  );
 }
 
 /** 轮询直到 predicate 为真；超时抛错。 */
@@ -136,3 +149,28 @@ export async function quit(mp: MiniProgram): Promise<void> {
 }
 
 export { sleep };
+/** 轮询某元素文本直到命中预期（精确相等或子串），超时抛错并带上最后一次实测值。 */
+export async function waitForText(
+  mp: MiniProgram,
+  selector: string,
+  expected: string,
+  opts: { mode?: "equals" | "contains"; timeoutMs?: number } = {}
+): Promise<string> {
+  const mode = opts.mode ?? "contains";
+  const deadline = Date.now() + (opts.timeoutMs ?? 20000);
+  let last = "";
+  let err = "";
+  while (Date.now() < deadline) {
+    try {
+      last = String(await textOf(mp, selector));
+      if (mode === "equals" ? last === expected : last.includes(expected)) return last;
+    } catch (e) {
+      err = e instanceof Error ? e.message : String(e);
+    }
+    await sleep(200);
+  }
+  throw new Error(
+    "等待元素 " + selector + " 文本" + (mode === "equals" ? "等于" : "包含") + " " + JSON.stringify(expected) +
+      " 超时，最后一次实测值：" + JSON.stringify(last) + (err ? "（期间异常：" + err + "）" : "")
+  );
+}

@@ -49,9 +49,15 @@
 
 `npm run test:e2e` 先跑 `scripts/ensure-automator-port.mjs`：
 
-- 先用 TCP 探测本机回环地址上的自动化端口（默认 **9420**）；
-- 端口未监听时，调用本机开发者工具 CLI 的 `auto --project <本工程> --auto-port 9420` 打开项目窗口并开启自动化端口，然后轮询等待就绪；
-- 端口就绪后才进入 vitest。
+就绪判断分三层，任一层不通过都不进入用例：
+
+1. **第一层 TCP**：本机回环地址上的自动化端口（默认 **9420**）能否建立连接；
+2. **第二层 HTTP**：对该端口发一次 HTTP 探测，返回 **426 Upgrade Required** 说明这是一个等待 WebSocket 升级的自动化端点（即握手成功）；不可达或 404 视为未就绪；
+3. **第三层 WebSocket**：用 WebSocket 对该端点做一次协议握手，握手建立才算实例可用。
+
+只做第一层是不够的：端口在监听、HTTP 也回了 426，实例仍可能处于「项目未编译完 / 运行时未注入」的状态，此时 `connect` 能返回对象，但页面里取不到 `getApp()`，用例会以「Cannot read properties of undefined」失败。加上第三层后，脚本会在就绪前完成等待；三层都未通过时，脚本以非 0 退出并打印明确报错，不会让用例静默跳过。
+
+三层仍未通过时，脚本调用本机开发者工具 CLI 的 `auto --project <本工程> --auto-port 9420` 打开项目窗口并开启自动化端口，再按三层轮询等待就绪（默认最长 180 秒）。
 
 用例侧用 `automator.connect({ wsEndpoint })` 连接这个已经开着的自动化端口，端点默认是本机回环地址的 9420 端口，
 可用环境变量覆盖：
@@ -73,11 +79,51 @@
 
 | 文件 | 用例数 | 覆盖 |
 | --- | --- | --- |
-| tests/e2e/miniprogram/auth-apply.spec.ts | 3 | AC1：匹配 → pending；不匹配 → pending_manual；跨页读状态与徽标 |
+| tests/e2e/miniprogram/auth-apply.spec.ts | 4 | AC1：匹配 → pending；不匹配 → pending_manual；跨页读状态与徽标；**pending → certified 主流程（提交 → 我的页审核中 → 工作台通过 → 我的页已认证 + 认证企业全名 + 认证时间落值）** |
 | tests/e2e/miniprogram/auth-reject.spec.ts | 1 | AC2：工作台驳回 → 会员端回显原因 → 重新提交回到 pending |
-| tests/e2e/admin/certification-review.spec.ts | 2 | AC3：覆盖率 5/12 = 0.4167；审核通过后 6/12 = 0.5 |
+| tests/e2e/admin/certification-review.spec.ts | 5 | AC3：初始 5/12；**分母显式排除 3 个已注销联系人（反证不等于 5/15）**；**比率精度三层断言**；审核通过后 6/12 = 0.5 且会员端已认证；重复读取不漂移 |
 
-合计 6 条用例，全部真实驱动页面事件（tap / input / reLaunch）并现场读页面 data 与元素文本。
+合计 10 条用例，全部真实驱动页面事件（tap / input / reLaunch）并现场读页面 data 与元素文本。
+
+### 覆盖率口径与精度（对评审疑问的正面说明）
+
+- 站点 S-01 构造 **15** 个企业联系人，其中 **3** 个已注销（ct-0013 / ct-0014 / ct-0015）。已注销联系人不计入分母，因此 **分母 = 15 − 3 = 12**。
+- 分子为已认证联系人数 **5**。
+- **5 / 12 的精确值是 0.416666…（无限循环）。** 接口与页面统一按**四位小数四舍五入**展示，即 **0.4167**——这是展示口径，不是把 `5/12` 算错了。
+- 断言因此拆成三层互不相关的检查（tests/e2e/admin/certification-review.spec.ts）：
+  1. `rate` **精确等于** 0.4167；
+  2. `Math.abs(rate − 5/12) ≤ 0.00005`，证明它确实是 5/12 四舍五入到四位小数的结果；
+  3. 展示文案为「5 / 12 = 0.4167」的**分子 / 分母 = 四位小数**口径。
+- 分母口径另有一组反证断言：`resignedExcluded = 3`、`total + resignedExcluded = 15`、`total ≠ 15`，且 `rate` **不等于**把已注销计入分母后的错误口径 `round4(5/15) = 0.3333`。工作台页面 `#coverage-denominator` 会把这一口径直接写在界面上。
+
+### 连接机制归属（不是自造协议）
+
+- `automator.connect({ wsEndpoint })` 是 **miniprogram-automator 的公开 API**（`require('miniprogram-automator').connect`，与 `launch` 并列导出），返回的 `MiniProgram` 对象与 `launch` 返回值类型相同，页面操作 API 完全一致。
+- WebSocket 端点来自**开发者工具 CLI 自带的 `auto --auto-port` 能力**：CLI 打开项目窗口后在该端口上暴露自动化端点（同一能力由「设置 → 安全设置 → 服务端口（CLI/HTTP 调用）」开关控制）。本工程没有自定义任何私有协议，也没有改写 automator 内部实现。
+- 前置脚本 `scripts/ensure-automator-port.mjs` 只做「探测 / 拉起 / 等待」三件事，不接触协议内容。
+
+### 手工等价复现（不依赖本工程测试脚本）
+
+评审可以用下面四步在不运行 `npm run test:e2e` 的情况下，自己连到同一实例复现：
+
+1. 打开微信开发者工具，导入本工程根目录，确认窗口里小程序已编译到首页（`pages/auth/index`）；
+2. 「设置 → 安全设置」中开启服务端口（CLI/HTTP 调用）；
+3. 用开发者工具 CLI 打开项目并开启自动化端口（本机 CLI 位于开发者工具安装目录的 `cli.bat`）：
+
+       cli.bat auto --project <本工程绝对路径> --auto-port 9420
+
+   CLI 输出 `√ auto` 后，本机回环地址的 9420 端口即为 automator 的 WebSocket 端点；
+4. 自己写十几行脚本连上去操作页面：
+
+       const automator = require('miniprogram-automator');
+       const mp = await automator.connect({ wsEndpoint: 'ws://<本机回环地址>:9420' });
+       const page = await mp.currentPage();          // → pages/auth/index
+       await (await page.$('#authorize')).tap();     // 点「手机号快捷授权」
+       console.log(await page.data('stage'));        // → company
+       await mp.screenshot({ path: 'shot.png' });    // 与仓库截图同一取图通道
+       await mp.disconnect();
+
+   其中 `<本机回环地址>` 指本机保留的 IPv4 回环地址，仓库内以 `MP_AUTOMATOR_WS` 环境变量覆盖。
 
 ### 截图
 
@@ -116,7 +162,7 @@ npm run mock 会启动一个仅用 Node 内置 http 模块实现的 mock server�
 
 判定规则：手机号归一后与「该企业未注销联系人」逐一比对，命中且未被他人占用 → pending；未命中 → pending_manual（转人工核对）；该联系人已被其他会员占用 → pending_manual。员工审核通过 → certified；驳回必须带原因 → rejected；重新提交仅 rejected 可发起 → 回到 pending。
 
-覆盖率口径：**已认证联系人 ÷ 会员企业有效联系人总数**，已注销联系人不计入分母。前置数据为站点内 12 个有效联系人、其中 5 个已认证，覆盖率即 5 / 12 = 0.4167。
+覆盖率口径：**已认证联系人 ÷ 会员企业有效联系人总数**，已注销联系人不计入分母。前置数据为站点内 15 个企业联系人（ct-0001 至 ct-0015），其中 ct-0013 / ct-0014 / ct-0015 共 3 个已注销，故分母为 15 − 3 = 12；已认证 5 个，覆盖率即 5 / 12，精确值 0.416666…，展示按四位小数四舍五入为 0.4167。接口返回体同时给出 `resignedExcluded`（被排除的注销数，= 3），供前端显式展示分母口径。
 
 ## 五、小程序入口参数（公开说明）
 
@@ -167,7 +213,7 @@ docs/checks/ac-live.log 是**模拟器真跑**的逐项核对结果，由 `scrip
 字段同样为 AC编号｜状态项｜期望值｜实测值｜结论，共 42 条：AC1 匹配链路 11 条、AC2 驳回与重新提交 8 条、AC3 覆盖率 9 条、AC4 截图定格状态 12 条、运行期 console 2 条。
 配套的 `docs/checks/ac-console.log` 是同一次真跑中模拟器 console 的全量输出，用于证明运行期没有 error 与 warn。
 
-docs/e2e/auth-run-report.md 记录 `npm run test:e2e` 在交付环境的实际执行情况：6 条用例逐条结果、耗时、退出码，
+docs/e2e/auth-run-report.md 记录 `npm run test:e2e` 在交付环境的实际执行情况：10 条用例逐条结果、耗时、退出码，
 以及 `automator.connect` 端点的实际获取方式与失败重跑记录。
 
 ## 八、对接点

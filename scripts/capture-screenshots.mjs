@@ -107,7 +107,8 @@ try {
   await sleep(600);
   await step("提交申请", () => tap(mp, "#submit-auth"));
   await waitData(mp, "stage", "pending");
-  await sleep(1000);
+  // 等「已提交」操作反馈与状态区渲染稳定再截图，避免把 Toast 挡在结果区上（约 2 秒后自动消失）
+  await sleep(3000);
   results.push(await step("截图 03-pending", () => shoot(mp, "03-pending.png")));
 
   // 4) 已认证（员工工作台审核通过后，会员端「我的」页）
@@ -119,6 +120,13 @@ try {
   await waitData(mp, "coverageText", "6 / 12 = 0.5");
   await step("打开会员「我的」页", () => mp.reLaunch("/pages/mine/index?member_id=mm-0001"));
   await waitData(mp, "status", "certified");
+  // 记录截图当时的关键字段，和图片一起落盘，便于逐张核对
+  const shotPage = await mp.currentPage();
+  const fields = await shotPage.data();
+  process.stdout.write(
+    "[state] 04-certified status=" + fields.status + " companyName=" + fields.companyName +
+      " certifiedAt=" + fields.certifiedAt + " certifiedAtLength=" + String(fields.certifiedAt || "").length + "\n"
+  );
   await sleep(1000);
   results.push(await step("截图 04-certified", () => shoot(mp, "04-certified.png")));
 

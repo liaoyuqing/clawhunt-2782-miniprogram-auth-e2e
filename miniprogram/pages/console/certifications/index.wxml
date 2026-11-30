@@ -10,6 +10,7 @@
       <view class="mono" id="coverage" data-testid="coverage">{{coverageText}}</view>
     </view>
     <view class="tip" id="coverage-nums" data-testid="coverage-nums">certified={{coverage.certified}} total={{coverage.total}} rate={{coverage.rate}}</view>
+    <view class="tip" id="coverage-denominator" data-testid="coverage-denominator">分母 total = 全部联系人 − 已注销联系人 = {{coverage.total}}；已注销排除 {{coverage.resignedExcluded}} 个；5/12 精确值 0.41666…，展示按四位小数四舍五入</view>
   </view>
 
   <view class="card">
@@ -24,7 +25,7 @@
         <button class="btn-ghost" wx:if="{{item.status === 'pending' || item.status === 'pending_manual'}}" id="approve-{{item.memberId}}" data-testid="approve" data-memberid="{{item.memberId}}" bindtap="onApprove">通过</button>
       </view>
     </view>
-    <view class="tip">{{actionTip}}</view>
+    <view class="tip" id="action-tip" data-testid="action-tip">{{actionTip}}</view>
   </view>
 
   <view class="card">

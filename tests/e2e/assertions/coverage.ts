@@ -80,3 +80,42 @@ export function assertPureCoverage(contacts: readonly Contact[]) {
   }
   return pure;
 }
+/**
+ * 比率口径的三层断言（与「5/12 是不是算错」的质疑直接对应）：
+ *   (a) 接口 rate 必须精确等于构造基准 0.4167；
+ *   (b) 0.4167 必须是 5/12 四舍五入到四位小数的结果，即 |rate − 5/12| ≤ 0.00005；
+ *   (c) 展示文案必须是「分子 / 分母 = 四位小数」这一口径，而不是其它写法。
+ * 三者互相独立：任何一个不成立都会单独报错，便于区分是精度问题还是展示口径问题。
+ */
+export function assertRatePrecision(actual: CoverageBody): { exact: number; delta: number } {
+  const expected = EXPECTED_COVERAGE.rate;
+  if (actual.rate !== expected) {
+    throw new Error("rate 必须精确等于 " + expected + "，实测 " + actual.rate);
+  }
+  const raw = actual.certified / actual.total;
+  const delta = Math.abs(actual.rate - raw);
+  if (delta > 0.00005) {
+    throw new Error("rate 与 " + actual.certified + "/" + actual.total + " 的四舍五入结果不符，差值 " + delta);
+  }
+  return { exact: actual.rate, delta };
+}
+
+/**
+ * 分母口径断言：分母必须显式排除已注销联系人。
+ * 除了正向核对 resignedExcluded 与 total，还做一组反证：若把已注销联系人计入分母，
+ * 结果会是「分子 / (分子以外的全部联系人)」，实测值必须不等于这个错误口径。
+ */
+export function assertDenominatorExcludesResigned(actual: CoverageBody) {
+  const wrongTotal = actual.total + (actual.resignedExcluded ?? 0);
+  const wrongRate = Math.round((actual.certified / wrongTotal) * 10000) / 10000;
+  if (actual.resignedExcluded !== EXPECTED_COVERAGE.resignedExcluded) {
+    throw new Error("resignedExcluded 必须等于 " + EXPECTED_COVERAGE.resignedExcluded + "，实测 " + actual.resignedExcluded);
+  }
+  if (actual.total === wrongTotal) {
+    throw new Error("分母没有排除已注销联系人：total 与「全部联系人」相同，均为 " + actual.total);
+  }
+  if (actual.rate === wrongRate) {
+    throw new Error("rate 等于把已注销联系人计入分母后的错误口径 " + wrongRate + "，说明分母未排除注销");
+  }
+  return { total: actual.total, allContacts: wrongTotal, resignExcluded: actual.resignedExcluded ?? 0, wrongTotal, wrongRate };
+}

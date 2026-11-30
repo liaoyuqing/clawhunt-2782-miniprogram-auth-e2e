@@ -15,7 +15,9 @@
     <view class="tip" id="status-tip" data-testid="status-tip">{{statusTip}}</view>
   </view>
 
-  <view class="card" wx:if="{{companyName}}">
+  <!-- 认证信息块常驻渲染：未绑定企业时 company-name 为空串，certified-at 显示「未写入」，
+       这样「pending 阶段没有企业、certified 阶段才有企业」本身也可以被断言，而不是靠元素不存在去推断 -->
+  <view class="card" id="cert-block" data-testid="cert-block">
     <view class="card-title">认证企业</view>
     <view class="row">
       <view>
@@ -24,7 +26,7 @@
       </view>
       <view class="badge {{badgeClass}}">{{statusText}}</view>
     </view>
-    <view class="tip" wx:if="{{certifiedAt}}">认证时间：<text id="certified-at" data-testid="certified-at">{{certifiedAt}}</text></view>
+    <view class="tip">认证时间：<text id="certified-at" data-testid="certified-at">{{certifiedAt || '未写入'}}</text></view>
   </view>
 
   <!-- 驳回原因必须在会员端原样展示 -->

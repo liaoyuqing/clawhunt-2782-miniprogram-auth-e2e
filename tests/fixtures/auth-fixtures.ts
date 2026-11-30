@@ -46,5 +46,7 @@ export const COPY = {
   pendingTip: "审核中，预计 1 个工作日",
   manualTip: "已提交人工核对，预计 2 个工作日",
   certifiedBadge: "已认证",
-  resubmitAction: "重新提交"
+  resubmitAction: "重新提交",
+  resubmitPending: "已重新提交，等待员工审核",
+  resubmitTip: "已重新提交，等待员工审核"
 } as const;

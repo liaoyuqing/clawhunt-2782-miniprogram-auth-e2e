@@ -1,9 +1,12 @@
 /**
- * AC1 · 小程序端认证申请：匹配与不匹配两条路径的状态断言。
+ * AC1 · 小程序端认证申请：匹配、不匹配、以及 pending → certified 主流程。
  *
  * 驱动方式：miniprogram-automator 的 automator.connect({ wsEndpoint }) 连上已启动、
  * 已开启自动化端口的微信开发者工具实例（原因见 tests/e2e/helpers/automator-env.ts 顶部注释）。
- * 两条路径走同一套页面与校验逻辑，只通过入口参数 case 预填场景，不绕过任何判定。
+ * 四条用例走同一套页面与校验逻辑，只通过入口参数预填场景，不绕过任何判定。
+ *
+ * 第 4 条「pending → certified」把主验收链自己走完：提交 → 「我的」页 pending →
+ * 工作台点通过 → 重新进入「我的」页 certified，并断言认证企业全名与认证时间都已落值。
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import {
@@ -14,10 +17,14 @@ import {
   dataOf,
   textOf,
   waitForData,
+  waitForText,
   quit,
   type MiniProgram
 } from "../helpers/automator-env";
-import { PHONE_MATCHED } from "../../fixtures/auth-fixtures";
+import { PHONE_MATCHED, COMPANY_A } from "../../fixtures/auth-fixtures";
+import { companies } from "../../fixtures/auth-fixtures";
+
+const COMPANY_A_NAME = companies.find((c) => c.id === COMPANY_A)!.name;
 
 let mp: MiniProgram;
 
@@ -64,11 +71,41 @@ describe("AC1 小程序端认证申请状态（miniprogram-automator connect）"
   it("跨页读真实状态：两个会员的「我的」页状态与徽标一致", async () => {
     // 同一份数据仓此时已分别写入 mm-0001（pending）与 mm-0002（pending_manual）
     await mp.reLaunch("/pages/mine/index?member_id=mm-0001");
-    await waitForData(mp, "status", "pending");
+    await waitForData(mp, "status", "pending", { page: "pages/mine/index" });
     expect(String(await textOf(mp, "#status-badge"))).toBe("审核中");
 
     await mp.reLaunch("/pages/mine/index?member_id=mm-0002");
-    await waitForData(mp, "status", "pending_manual");
+    await waitForData(mp, "status", "pending_manual", { page: "pages/mine/index" });
     expect(String(await textOf(mp, "#status-badge"))).toBe("待人工核对");
+  });
+
+  it("pending → certified：重新进入「我的」页显示认证企业与认证时间", async () => {
+    await resetStore(mp);
+    await submitFromAuthorize("matched");
+
+    // 第一阶段：审核中。申请已绑定企业（companyName 有值），但认证时间尚未写入，
+    // 以 certifiedAt 是否落值区分「审核中」与「已认证」，而不是靠元素是否存在去猜。
+    await mp.reLaunch("/pages/mine/index?member_id=mm-0001");
+    await waitForData(mp, "status", "pending", { page: "pages/mine/index" });
+    expect(String(await textOf(mp, "#status-badge"))).toBe("审核中");
+    expect(String(await dataOf(mp, "certifiedAt"))).toBe("");
+    expect(String(await textOf(mp, "#certified-at"))).toBe("未写入");
+
+    // 第二阶段：员工在工作台点通过（走真实接口 /api/crm/certifications/:id/approve）。
+    await mp.reLaunch("/pages/console/certifications/index?status=pending");
+    await waitForData(mp, "statusFilter", "pending", { page: "pages/console/certifications/index" });
+    await tap(mp, "#approve-mm-0001");
+    // 回执文案形如「已审核通过：mm-0001」，按子串等待，再断言包含审批结果
+    await waitForText(mp, "#action-tip", "已审核通过");
+    expect(String(await dataOf(mp, "actionTip"))).toContain("已审核通过：mm-0001");
+
+    // 第三阶段：重新进入「我的」页，认证企业与认证时间都必须落值。
+    await mp.reLaunch("/pages/mine/index?member_id=mm-0001");
+    await waitForData(mp, "status", "certified", { page: "pages/mine/index" });
+    expect(String(await textOf(mp, "#status-badge"))).toBe("已认证");
+    expect(String(await textOf(mp, "#company-name"))).toBe(COMPANY_A_NAME);
+    const certifiedAt = String(await textOf(mp, "#certified-at"));
+    expect(certifiedAt).not.toBe("未写入");
+    expect(certifiedAt.length).toBeGreaterThanOrEqual(10);
   });
 });
