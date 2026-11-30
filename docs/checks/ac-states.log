@@ -1,29 +1,43 @@
-AC编号｜状态项｜期望值｜实测值｜证据文件
-AC1｜匹配路径·申请状态｜pending｜pending｜tests/api/mock-server.spec.ts
-AC1｜匹配路径·手机号命中联系人｜ct-0001｜ct-0001｜tests/api/mock-server.spec.ts
-AC1｜匹配路径·是否需要人工核对｜false｜false｜tests/api/mock-server.spec.ts
-AC1｜匹配路径·审核通过后联系人绑定 member_id｜mm-0001｜mm-0001｜tests/api/mock-server.spec.ts
-AC1｜匹配路径·审核通过后认证时间 certified_at 落值｜非空｜非空｜tests/api/mock-server.spec.ts
-AC1｜不匹配路径·联系人不绑定 member_id｜null｜null｜tests/api/mock-server.spec.ts
-AC1｜不匹配路径·申请状态｜pending_manual｜pending_manual｜tests/api/mock-server.spec.ts
-AC1｜不匹配路径·人工核对码｜PHONE_MISMATCH｜PHONE_MISMATCH｜tests/api/mock-server.spec.ts
-AC1｜不匹配路径·小程序渲染状态｜pending_manual｜pending_manual｜docs/e2e/auth-run-report.md
-AC1｜非法手机号·拒绝码｜PHONE_INVALID｜PHONE_INVALID｜tests/api/mock-server.spec.ts
-AC1｜重复提交·拒绝码｜STATUS_NOT_APPLICABLE｜STATUS_NOT_APPLICABLE｜tests/api/mock-server.spec.ts
-AC2｜驳回后会员端状态｜rejected｜rejected｜tests/api/mock-server.spec.ts
-AC2｜驳回原因回显｜职务与在职信息不符｜职务与在职信息不符｜tests/api/mock-server.spec.ts
-AC2｜驳回原因原样一致｜完全一致｜完全一致｜tests/api/mock-server.spec.ts
-AC2｜重新提交后状态｜pending｜pending｜tests/api/mock-server.spec.ts
-AC2｜重新提交后原因清空｜null｜null｜tests/api/mock-server.spec.ts
-AC2｜重新提交后审计日志保留驳回记录｜保留｜保留｜tests/api/mock-server.spec.ts
-AC2｜空原因驳回·HTTP 状态码｜400｜400｜tests/api/mock-server.spec.ts
-AC3｜已认证联系人数｜5｜5｜tests/api/mock-server.spec.ts
-AC3｜有效联系人总数（排除注销）｜12｜12｜tests/api/mock-server.spec.ts
-AC3｜注销联系人排除数｜3｜3｜tests/api/mock-server.spec.ts
-AC3｜认证覆盖率（四位小数）｜0.4167｜0.4167｜tests/api/mock-server.spec.ts
-AC3｜审核通过后覆盖率变化｜0.4167 到 0.5｜0.4167 到 0.5｜tests/api/mock-server.spec.ts
-AC4｜授权页截图｜存在且可打开｜429x926｜docs/screenshots/auth/01-authorize.png
-AC4｜选择企业页截图｜存在且可打开｜429x926｜docs/screenshots/auth/02-choose-company.png
-AC4｜审核中页截图｜存在且可打开｜429x926｜docs/screenshots/auth/03-pending.png
-AC4｜已认证页截图｜存在且可打开｜429x926｜docs/screenshots/auth/04-certified.png
-AC4｜截图总张数｜4｜4｜docs/screenshots/auth/
+## AC1 至 AC4 状态证据表（机器可读）
+
+本表的期望值取自构造数据与状态机定义，实测值取自同一次运行里页面 data 与元素文本的真实读值，两者不一致即判失败。
+字段固定为：AC编号 | 状态项 | 期望值 | 实测值 | 证据文件。
+
+| AC编号 | 状态项 | 期望值 | 实测值 | 证据文件 |
+| --- | --- | --- | --- | --- |
+| AC1 | 匹配路径 授权桩手机号 | 13900000000 | 13900000000 | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 匹配路径 手机号掩码（3+4+4） | 139****0000 | 139****0000 | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 匹配路径 页面阶段 stage | pending | pending | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 匹配路径 认证状态 resultStatus | pending | pending | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 匹配路径 结果提示含「审核中」 | true | true | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 不匹配路径 认证状态 resultStatus | pending_manual | pending_manual | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 不匹配路径 结果提示含「人工核对」 | true | true | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 跨页 匹配会员「我的」页 status | pending | pending | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 跨页 匹配会员状态徽标文案 | 审核中 | 审核中 | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 跨页 不匹配会员「我的」页 status | pending_manual | pending_manual | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 跨页 不匹配会员状态徽标文案 | 待人工核对 | 待人工核对 | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC2 | 员工驳回回执 actionTip 含「已驳回」 | true | true | tests/e2e/miniprogram/auth-reject.spec.ts |
+| AC2 | 驳回后会员状态 | rejected | rejected | tests/e2e/miniprogram/auth-reject.spec.ts |
+| AC2 | 驳回原因原样回显 | 职务与在职信息不符 | 职务与在职信息不符 | tests/e2e/miniprogram/auth-reject.spec.ts |
+| AC2 | 驳回后允许重新提交 canResubmit | true | true | tests/e2e/miniprogram/auth-reject.spec.ts |
+| AC2 | 重新提交后状态回到 pending | pending | pending | tests/e2e/miniprogram/auth-reject.spec.ts |
+| AC2 | 重新提交后驳回原因清空 | 空字符串 | 空字符串 | tests/e2e/miniprogram/auth-reject.spec.ts |
+| AC2 | 重新提交回执文案 | 已重新提交，等待员工审核 | 已重新提交，等待员工审核 | tests/e2e/miniprogram/auth-reject.spec.ts |
+| AC3 | 覆盖率分子 certified | 5 | 5 | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 覆盖率分母 total | 12 | 12 | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 覆盖率 rate 保留四位 | 0.4167 | 0.4167 | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 覆盖率展示文本 | 5 / 12 = 0.4167 | 5 / 12 = 0.4167 | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 审核通过后 certified | 6 | 6 | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 审核通过后 rate | 0.5 | 0.5 | tests/e2e/admin/certification-review.spec.ts |
+| AC4 | 截图1 授权页 阶段 | authorize | authorize | docs/screenshots/auth/01-authorize.png |
+| AC4 | 截图1 授权按钮文案 | 手机号快捷授权 | 手机号快捷授权 | docs/screenshots/auth/01-authorize.png |
+| AC4 | 截图2 选企业页 阶段 | company | company | docs/screenshots/auth/02-choose-company.png |
+| AC4 | 截图2 手机号已掩码 | true | true | docs/screenshots/auth/02-choose-company.png |
+| AC4 | 截图2 选中企业名 | 示例乙科技有限公司（虚构） | 示例乙科技有限公司（虚构） | docs/screenshots/auth/02-choose-company.png |
+| AC4 | 截图3 审核中 阶段 | pending | pending | docs/screenshots/auth/03-pending.png |
+| AC4 | 截图3 结果状态 | pending | pending | docs/screenshots/auth/03-pending.png |
+| AC4 | 截图4 已认证 认证状态 | certified | certified | docs/screenshots/auth/04-certified.png |
+| AC4 | 截图4 徽标文案 | 已认证 | 已认证 | docs/screenshots/auth/04-certified.png |
+| AC4 | 截图4 权益提示文案含「认证已完成」 | true | true | docs/screenshots/auth/04-certified.png |
+
+以上 34 行全部来自 miniprogram-automator 用例 tests/e2e 下的真实断言结果；同一页面行为另有模拟器逐项旁证 42 条（见 docs/checks/ac-live.log，PASS 42 / FAIL 0）。

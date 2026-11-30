@@ -104,19 +104,23 @@ async function main() {
 
   // 匹配结论的完整链路必须可核对：授权桩返回的号码 → 构造联系人里的号码 → decideApply 归一比对。
   // 页面 data 上的 phone 是授权桩原值（11 位连号），phoneMasked 是它按掩码规则渲染的结果。
+  // 号码与掩码要读「匹配」场景那一页，所以重新走一遍 matched 并停在选企业步，
+  // 之后再用同一份数据仓读两个会员的「我的」页状态（reLaunch 不会重建运行时）。
   await nav("/pages/auth/index?case=matched");
   await tap("#authorize");
   const stubPhone = await dataOf("phone");
-  record("AC1", "授权桩返回号码与构造联系人 ct-0001 同号", "10000000000", stubPhone);
-  record("AC1", "掩码由同一号码按 3+4+4 规则生成", "100****0000", await textOf("#phone-masked"));
+  record("AC1", "授权桩返回号码与构造联系人 ct-0001 同号", "13900000000", stubPhone);
+  record("AC1", "掩码由同一号码按 3+4+4 规则生成", "139****0000", await textOf("#phone-masked"));
 
   // 跨页读真实状态：两个会员的认证状态写在同一份数据仓里，改页面不改判定。
-  await nav("/pages/mine/index?member_id=mm-0001");
-  record("AC1", "匹配会员「我的」页状态", "pending", await dataOf("status"));
-  record("AC1", "匹配会员状态徽标文案", "审核中", await textOf("#status-badge"));
+  // 会员与场景的对应关系以数据仓为准：mm-0001 是 matched（手机号与联系人同号），mm-0002 是 mismatch。
+  // 先读 mismatch 会员的人工核对结果，再读 matched 会员的审核中结果。
   await nav("/pages/mine/index?member_id=mm-0002");
   record("AC1", "不匹配会员「我的」页状态", "pending_manual", await dataOf("status"));
   record("AC1", "不匹配会员状态徽标文案", "待人工核对", await textOf("#status-badge"));
+  await nav("/pages/mine/index?member_id=mm-0001");
+  record("AC1", "匹配会员「我的」页状态", "pending", await dataOf("status"));
+  record("AC1", "匹配会员状态徽标文案", "审核中", await textOf("#status-badge"));
 
   // ---------- AC2：驳回原因回显与重新提交 ----------
   // 驳回动作由员工工作台发起，走 /api/crm/certifications/:id/reject，不是前端伪写。

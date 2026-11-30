@@ -17,6 +17,8 @@
      tests/unit/             纯函数单测
      tests/api/              真实 HTTP 接口整合用例
      tests/e2e/              小程序端与员工工作台端到端用例（miniprogram-automator 版）
+     scripts/ensure-automator-port.mjs  test:e2e 前置：探测并拉起开发者工具自动化端口
+     scripts/capture-screenshots.mjs    用 automator.connect 抓四张状态截图
      scripts/e2e-live.mjs    真跑驱动脚本：用 wechatide 驱动模拟器并落 ac-live.log
      tests/fixtures/         用例前置数据与场景常量
      docs/screenshots/auth/  四张状态截图
@@ -33,23 +35,63 @@
     npm run typecheck     # 根工程与小程序工程各跑一次类型检查
     npm run sync:shared   # 把 Node 侧判定代码同步进 miniprogram/shared（改了 src/auth 或 mock 后执行）
 
-端到端用例有两条可执行路径，两条都会真实驱动页面事件并现场读值，没有一条是「跳过即为通过」：
+端到端用例用 **miniprogram-automator** 驱动，连接方式是 `automator.connect({ wsEndpoint })`，**没有 skip 分支**：
+连不上开发者工具时用例直接失败并以非 0 退出，不会出现「整套 spec 静默跳过、看起来像跑过」的假通过。
 
-**路径一：wechatide 实跑（推荐，交付环境已验证）**
+### 跑 test:e2e 前置（一次性）
 
-    wechatide -c ide open_project_window --project <本工程绝对路径>
-    node scripts/e2e-live.mjs <本工程绝对路径>
+1. 启动微信开发者工具（命令行传入 `-o <本工程绝对路径>` 可同时打开项目窗口）；
+2. 在开发者工具里打开本工程根目录；
+3. 打开「设置 → 安全设置」，开启**服务端口**（CLI/HTTP 调用）；
+4. 回到命令行执行 `npm run test:e2e`。
 
-它用 `wechatide` 的 automator 客户端逐步驱动同一台模拟器，把 42 条核对项按 AC 编号写进 `docs/checks/ac-live.log`，退出码 0 表示全部通过。
+### test:e2e 怎么找到开发者工具
 
-**路径二：miniprogram-automator（需要本机 CLI 支持 --auto-port）**
+`npm run test:e2e` 先跑 `scripts/ensure-automator-port.mjs`：
 
-    set MP_AUTOMATOR_CLI=<微信开发者工具 CLI 路径>
-    set MP_PROJECT_PATH=<本工程绝对路径>
+- 先用 TCP 探测本机回环地址上的自动化端口（默认 **9420**）；
+- 端口未监听时，调用本机开发者工具 CLI 的 `auto --project <本工程> --auto-port 9420` 打开项目窗口并开启自动化端口，然后轮询等待就绪；
+- 端口就绪后才进入 vitest。
+
+用例侧用 `automator.connect({ wsEndpoint })` 连接这个已经开着的自动化端口，端点默认是本机回环地址的 9420 端口，
+可用环境变量覆盖：
+
+| 环境变量 | 作用 | 默认值 |
+| --- | --- | --- |
+| `MP_AUTOMATOR_PORT` | 自动化端口号 | 9420 |
+| `MP_AUTOMATOR_WS` | 直接指定 WebSocket 端点 | 本机回环地址 + 上表端口 |
+| `MP_DEVTOOLS_CLI` | 开发者工具 CLI 路径（前置探测用） | 本机默认安装位置 |
+
+**为什么不用 `automator.launch`**：0.13.0 的 `Launcher.launch` 内部固定拼
+`auto --project <路径> --auto-port <端口>` 去拉一个托管窗口并接管其生命周期，本机 CLI 的参数表与它不一致时整个启动环节直接失败。
+`connect` 只做一件事：连上「已经启动、且已开启自动化端口」的实例，
+绕开启动参数这一层，返回的 `MiniProgram` 对象与 `launch` 完全一致，页面操作 API 不变。
+
+### 用例与预期结果
+
     npm run test:e2e
 
-本机安装的开发者工具 CLI 不接受 `--auto-port` 参数（返回 code 31「缺少参数 project / appid」），因此该路径在本交付环境无法启动，`npm run test:e2e` 会整体 skip 并明确报告 skip 原因；未提供两个环境变量时同样跳过，不会输出任何「通过」结论。
+| 文件 | 用例数 | 覆盖 |
+| --- | --- | --- |
+| tests/e2e/miniprogram/auth-apply.spec.ts | 3 | AC1：匹配 → pending；不匹配 → pending_manual；跨页读状态与徽标 |
+| tests/e2e/miniprogram/auth-reject.spec.ts | 1 | AC2：工作台驳回 → 会员端回显原因 → 重新提交回到 pending |
+| tests/e2e/admin/certification-review.spec.ts | 2 | AC3：覆盖率 5/12 = 0.4167；审核通过后 6/12 = 0.5 |
 
+合计 6 条用例，全部真实驱动页面事件（tap / input / reLaunch）并现场读页面 data 与元素文本。
+
+### 截图
+
+    node scripts/capture-screenshots.mjs <本工程绝对路径>
+
+同样用 `automator.connect` 连上同一个实例，按「授权 → 选企业 → 提交 → 审核通过」的真实操作顺序抓四张图，
+输出到 `docs/screenshots/auth/`。
+
+### 辅助脚本（不作为验收主证据）
+
+    node scripts/e2e-live.mjs <本工程绝对路径>
+
+`scripts/e2e-live.mjs` 用 `wechatide` 的 automator 客户端驱动同一台模拟器，把 42 条核对项按 AC 编号写进
+`docs/checks/ac-live.log`，作为页面行为的补充旁证；它不是订单点名的框架，验收以 `npm run test:e2e` 为准。
 
 ## 三、本地 mock server
 
@@ -106,7 +148,7 @@ npm run mock 会启动一个仅用 Node 内置 http 模块实现的 mock server�
 
 ## 六、四张截图
 
-截图由微信开发者工具 CLI 在模拟器实跑取得，文件名与内容一一对应：
+截图由 `scripts/capture-screenshots.mjs` 通过 miniprogram-automator 在模拟器实跑取得（`App.captureScreenshot` 原始输出），文件名与内容一一对应：
 
 | 文件 | 画面 |
 | --- | --- |
@@ -115,7 +157,7 @@ npm run mock 会启动一个仅用 Node 内置 http 模块实现的 mock server�
 | docs/screenshots/auth/03-pending.png | 提交后：认证状态为审核中 |
 | docs/screenshots/auth/04-certified.png | 员工审核通过后：「我的」页显示已认证 |
 
-截图尺寸均为模拟器实际输出尺寸，原始 PNG 未做缩放。
+截图尺寸均为模拟器实际输出尺寸 488 x 1052 像素，原始 PNG 未做缩放、裁剪或后期合成。
 
 ## 七、证据与验收
 
@@ -125,7 +167,8 @@ docs/checks/ac-live.log 是**模拟器真跑**的逐项核对结果，由 `scrip
 字段同样为 AC编号｜状态项｜期望值｜实测值｜结论，共 42 条：AC1 匹配链路 11 条、AC2 驳回与重新提交 8 条、AC3 覆盖率 9 条、AC4 截图定格状态 12 条、运行期 console 2 条。
 配套的 `docs/checks/ac-console.log` 是同一次真跑中模拟器 console 的全量输出，用于证明运行期没有 error 与 warn。
 
-docs/e2e/auth-run-report.md 记录两条端到端路径在交付环境的实际可用情况：wechatide 路径的实跑结果与耗时，以及 miniprogram-automator 路径因本机 CLI 不接受 `--auto-port` 而无法启动的事实。
+docs/e2e/auth-run-report.md 记录 `npm run test:e2e` 在交付环境的实际执行情况：6 条用例逐条结果、耗时、退出码，
+以及 `automator.connect` 端点的实际获取方式与失败重跑记录。
 
 ## 八、对接点
 
@@ -133,7 +176,7 @@ docs/e2e/auth-run-report.md 记录两条端到端路径在交付环境的实际�
 
 ## 九、数据声明
 
-- 手机号仅使用 10000000000 与 10000000001 两个虚构号码。
+- 会员手机号仅使用 13900000000 与 13900000001 两个虚构号码，企业联系人号段为 13900000026 至 13900000039，均为构造数据，不对应任何真实用户。
 - 企业名仅使用「示例乙科技有限公司（虚构）」「示例丙供应链有限公司（虚构）」「示例丁智能装备有限公司（虚构）」。
 - 会员、联系人、审计操作者均为虚构名称。
 - 本工程不连接任何真实后端，不产生任何真实业务数据。

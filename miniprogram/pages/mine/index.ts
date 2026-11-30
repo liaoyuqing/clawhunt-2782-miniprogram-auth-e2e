@@ -7,6 +7,7 @@
  *   stage     = pending | certified | rejected  自动推进到该状态，供截图取证
  */
 import { applyAuth, approveCert, getCoverage, getMyCert, rejectCert, resubmitCert } from "../../utils/api";
+import { PHONE_MATCHED, PHONE_MISMATCHED } from "../../shared/data/seed";
 
 interface CaseConfig {
   memberId: string;
@@ -73,7 +74,7 @@ Page({
         memberId,
         companyId: "co-0001",
         position: "招商主管",
-        phone: matched ? "10000000000" : "10000000001"
+        phone: matched ? PHONE_MATCHED : PHONE_MISMATCHED
       });
     }
     if (stage === "certified") {

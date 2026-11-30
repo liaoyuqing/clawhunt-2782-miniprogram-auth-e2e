@@ -4,12 +4,12 @@ AC1 | 匹配路径-认证状态 resultStatus | "pending" | "pending" | PASS
 AC1 | 匹配路径-结果提示含审核中 | true | true | PASS
 AC1 | 不匹配路径-认证状态 resultStatus | "pending_manual" | "pending_manual" | PASS
 AC1 | 不匹配路径-结果提示含人工核对 | true | true | PASS
-AC1 | 授权桩返回号码与构造联系人 ct-0001 同号 | "10000000000" | "10000000000" | PASS
-AC1 | 掩码由同一号码按 3+4+4 规则生成 | "100****0000" | "100****0000" | PASS
-AC1 | 匹配会员「我的」页状态 | "pending" | "pending" | PASS
-AC1 | 匹配会员状态徽标文案 | "审核中" | "审核中" | PASS
+AC1 | 授权桩返回号码与构造联系人 ct-0001 同号 | "13900000000" | "13900000000" | PASS
+AC1 | 掩码由同一号码按 3+4+4 规则生成 | "139****0000" | "139****0000" | PASS
 AC1 | 不匹配会员「我的」页状态 | "pending_manual" | "pending_manual" | PASS
 AC1 | 不匹配会员状态徽标文案 | "待人工核对" | "待人工核对" | PASS
+AC1 | 匹配会员「我的」页状态 | "pending" | "pending" | PASS
+AC1 | 匹配会员状态徽标文案 | "审核中" | "审核中" | PASS
 AC2 | 工作台待审队列包含 mm-0001 | true | true | PASS
 AC2 | 驳回回执 actionTip 含已驳回 | true | true | PASS
 AC2 | 驳回后会员状态 | "rejected" | "rejected" | PASS

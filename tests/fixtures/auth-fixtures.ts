@@ -18,6 +18,8 @@ export {
   makeContacts
 } from "../../mock/seed";
 
+import { PHONE_MATCHED, PHONE_MISMATCHED } from "../../mock/seed";
+
 export { CertStore } from "../../mock/store";
 export { handle } from "../../mock/router";
 
@@ -32,9 +34,9 @@ export function isAuthCase(value: unknown): value is AuthCase {
 
 /** 每个场景对应的会员与手机号（手机号由授权桩返回）。 */
 export const CASE_MEMBER: Record<AuthCase, { memberId: string; phone: string; label: string }> = {
-  matched: { memberId: "mm-0001", phone: "10000000000", label: "手机号与企业联系人匹配" },
-  mismatch: { memberId: "mm-0002", phone: "10000000001", label: "手机号与企业联系人不匹配" },
-  rejected: { memberId: "mm-0003", phone: "10000000000", label: "员工驳回后重新提交" }
+  matched: { memberId: "mm-0001", phone: PHONE_MATCHED, label: "手机号与企业联系人匹配" },
+  mismatch: { memberId: "mm-0002", phone: PHONE_MISMATCHED, label: "手机号与企业联系人不匹配" },
+  rejected: { memberId: "mm-0003", phone: PHONE_MATCHED, label: "员工驳回后重新提交" }
 };
 
 /** 页面断言用的固定文案。 */
