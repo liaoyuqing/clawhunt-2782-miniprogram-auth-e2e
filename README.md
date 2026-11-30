@@ -60,8 +60,19 @@
 | `tests/unit/state.spec.ts` | 手机号归一与校验、覆盖率、搜索、申请判定、状态迁移、视图合成、审计日志 | 36 |
 | `tests/api/mock-server.spec.ts` | mock server 全接口的状态码与响应体 | 18 |
 | `tests/pages/pages.logic.spec.ts` | 三张页面的逻辑挂到最小 wx/页面桩上真实跑 handler，对 setData 结果做快照与断言；含实例身份校验的正反用例 | 15 |
+| `scripts/selfcheck-ac.mjs` | 零依赖自检（不走 vitest）：直接 import 生产判定代码与构造数据跑 45 条 AC 判据，含截图 PNG 头解析 | 45 |
 
 页面逻辑快照证明的是页面逻辑与判定链在无 GUI 环境可复现，不证明渲染层与自动化驱动可用；后者只能在开发者工具里跑 `npm run test:e2e`。
+
+### 零依赖自检（连 npm install 都不需要）
+
+    node scripts/selfcheck-ac.mjs
+
+一个文件、不装任何依赖、不开开发者工具、不联网。它直接 import 页面与 mock server 共用的同一份判定代码（`src/auth/state.ts`）和同一份构造数据（`mock/seed.ts`），跑 45 条判据：AC1 的匹配 / 不匹配 / 手机号已被他人绑定 / 四类输入错误码 / 企业搜索 / 审核迁移，AC2 的驳回迁移与「我的」页原样回显，AC3 的 5/12、`resignedExcluded=3`、两条反证与四舍五入精度、重复计算不漂移、空站点不除零，AC4 的四张截图**读 PNG 文件头**核对是否合法 PNG 与真实像素尺寸（488x1052，不是引用正文里的数字）。
+
+输出是一张 `AC编号 | 判定项 | 期望值 | 实测值 | 结论` 的表，末行打印 `SELFCHECK RESULT: PASS`，全通过退出码 0、任一不过退出码 1。原始输出入库在 `logs/v5-selfcheck-ac.log`。
+
+它和 `npm run test:unit` 的区别：`test:unit` 用 vitest，需要 `npm install`，还会把页面逻辑挂到最小 wx 桩上跑 handler；`selfcheck-ac.mjs` 连体感依赖都没有，只要能跑 Node 就能复核上面那 45 条判据。两条链都不覆盖渲染层与自动化驱动，那部分只有 `npm run test:e2e` 能证明。
 
 ### 端到端前置（一次性）
 

@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p miniprogram/tsconfig.json",
     "mock": "tsx mock/serve.ts",
     "report:ac": "node scripts/report-ac-states.mjs",
+    "selfcheck": "node scripts/selfcheck-ac.mjs",
     "test:page": "vitest run tests/pages",
     "test:offline": "npm run test:unit"
   },
