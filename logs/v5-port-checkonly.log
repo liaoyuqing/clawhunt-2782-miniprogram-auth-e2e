@@ -1,0 +1,4 @@
+[preflight] 使用--auto-port 参数指定的固定端口 1。
+[preflight] 三层就绪判断开始：第一层 TCP，第二层 HTTP 握手，第三层 WebSocket 握手。
+[preflight] 第一层 TCP：未通过（连接失败：connect ECONNREFUSED <回环地址>:1）。
+[preflight] --check-only 模式：端口未就绪，不做拉起，以退出码 2 结束。

@@ -1,0 +1,5 @@
+<!-- 身份校验反面验证用页面：不渲染业务数据，只声明自己处在哪个状态 -->
+<view class="conflict">
+  <view class="conflict-title">SCEN-CONFLICT</view>
+  <view class="conflict-tip">本页仅用于验证自动化连接的身份校验，不承载任何业务。</view>
+</view>

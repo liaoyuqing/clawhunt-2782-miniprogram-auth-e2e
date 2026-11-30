@@ -1,0 +1,3 @@
+.conflict { padding: 48rpx 32rpx; }
+.conflict-title { font-size: 36rpx; font-weight: 600; }
+.conflict-tip { margin-top: 16rpx; color: #666; font-size: 26rpx; }

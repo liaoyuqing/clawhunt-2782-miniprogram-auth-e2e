@@ -1,0 +1,54 @@
+
+> clawhunt-2782-miniprogram-auth-e2e@1.1.0 test:e2e
+> node scripts/ensure-automator-port.mjs . && vitest run --config vitest.config.e2e.ts
+
+[preflight] 未指定 MP_AUTOMATOR_PORT，已从系统取得空闲端口 64049。
+[preflight] 三层就绪判断开始：第一层 TCP，第二层 HTTP 握手，第三层 WebSocket 握手。
+[preflight] TCP 未连通。
+[preflight] 未就绪，调用开发者工具 CLI 打开项目并开启自动化端口 64049 ...
+node.exe : (node:38824) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead t
+o security vulnerabilities, as the arguments are not escaped, only concatenated.
+At line:1 char:1
++ & "E:\node-v26/node.exe" "E:\node-v26/node_modules/npm/bin/npm-cli.js ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:38824) [D...y concatenated.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[preflight] 仍在等待实例就绪 ...
+- initialize
+
+(node:48492) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative inste
+ad.
+(Use `微信开发者工具 --trace-deprecation ...` to show where the warning was created)
+√ IDE server has started, listening on http://<回环地址>:54521
+- preparing
+- Fetching AppID () permissions
+√ Using AppID: wxe31bc806057b0c24
+√ auto
+[preflight] 三层就绪判断通过，进入实例身份校验。
+[preflight] 身份校验通过：当前页 pages/auth/index 属于本工程，globalData 含 store。
+[preflight] 端口 64049 已就绪且确认为本工程实例，进入用例。
+
+ RUN  v3.2.7 E:/AI接单/Clawhunt-3/delivery/work/2782/repo
+
+ ✓ tests/e2e/admin/certification-review.spec.ts (6 tests) 53590ms
+   ✓ AC3 认证覆盖率统计（miniprogram-automator connect） > 初始覆盖率的分子与分母与构造数据一致（5 / 12）  4587ms
+   ✓ AC3 认证覆盖率统计（miniprogram-automator connect） > 分母显式排除 3 个已注销联系人，不等于把注销计入的错误口径  5077ms
+   ✓ AC3 认证覆盖率统计（miniprogram-automator connect） > 比率精度：0.4167 精确成立，且是 5/12 四舍五入到四位小数的结果  5202ms
+   ✓ AC3 认证覆盖率统计（miniprogram-automator connect） > 审核通过后覆盖率上升为 6 / 12 = 0.5，会员端变为已认证  14582ms
+   ✓ AC3 认证覆盖率统计（miniprogram-automator connect） > 重复读取不漂移：页面 data 与展示文本同源  9583ms
+   ✓ AC3 认证覆盖率统计（miniprogram-automator connect） > 覆盖率复核区：先提交一条新申请，复核通过后展示增量 5 / 12 → 6 / 12  14542ms
+ ✓ tests/e2e/miniprogram/auth-apply.spec.ts (4 tests) 49595ms
+   ✓ AC1 小程序端认证申请状态（miniprogram-automator connect） > matched：授权→选企业→填职务→提交后进入 pending  4937ms
+   ✓ AC1 小程序端认证申请状态（miniprogram-automator connect） > mismatch：提交后进入 pending_manual，标记人工核对  4998ms
+   ✓ AC1 小程序端认证申请状态（miniprogram-automator connect） > 跨页读真实状态：两个会员的「我的」页状态与徽标一致  19747ms
+   ✓ AC1 小程序端认证申请状态（miniprogram-automator connect） > pending → certified：重新进入「我的」页显示认证企业与认证时间  19892ms
+ ✓ tests/e2e/miniprogram/auth-reject.spec.ts (1 test) 14926ms
+   ✓ AC2 驳回原因回显与重新提交（miniprogram-automator connect） > 驳回后展示原因，重新提交后回到 pending  14907ms
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  17:31:36
+   Duration  120.06s (transform 112ms, setup 0ms, collect 637ms, tests 118.11s, environment 0ms, prepare 173ms)
+

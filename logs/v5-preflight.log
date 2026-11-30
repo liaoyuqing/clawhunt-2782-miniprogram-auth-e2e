@@ -1,0 +1,28 @@
+[preflight] 未指定 MP_AUTOMATOR_PORT，已从系统取得空闲端口 59345。
+[preflight] 三层就绪判断开始：第一层 TCP，第二层 HTTP 握手，第三层 WebSocket 握手。
+[preflight] 第一层 TCP：未通过（连接失败：connect ECONNREFUSED <回环地址>:59345）。
+[preflight] 未就绪，调用开发者工具 CLI 打开项目并开启自动化端口 59345 ...
+node : (node:18092) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to se
+curity vulnerabilities, as the arguments are not escaped, only concatenated.
+At line:1 char:442
++ ... t-Sleep 75; node scripts/ensure-automator-port.mjs . > "E:\AI接单\Clawh ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:18092) [D...y concatenated.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[preflight] 仍在等待实例就绪 ...
+- initialize
+
+(node:13028) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative inste
+ad.
+(Use `微信开发者工具 --trace-deprecation ...` to show where the warning was created)
+√ IDE server has started, listening on http://<回环地址>:54521
+- preparing
+- Fetching AppID () permissions
+√ Using AppID: wxe31bc806057b0c24
+√ auto
+[preflight] 三层就绪判断通过，进入实例身份校验。
+[preflight] 实例已就绪，等待 25000 毫秒静默窗口（编译与运行时注入在这段时间内完成）。
+[preflight] 身份校验通过：当前页 pages/auth/index 属于本工程，globalData 含 store，项目标记 __project__=clawhunt-2782-miniprogram-auth-e2e。
+[preflight] 端口 59345 已就绪且确认为本工程实例，进入用例。

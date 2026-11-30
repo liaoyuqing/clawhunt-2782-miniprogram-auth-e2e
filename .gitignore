@@ -2,4 +2,6 @@ node_modules/
 .tmp/
 clean/
 *.tsbuildinfo
+.automator-endpoint.json
+tmp-*.log
 .DS_Store

@@ -8,18 +8,41 @@
  *   完全绕开启动参数这一层，连接对象与 launch 返回的是同一个 MiniProgram 类型，页面操作 API 完全相同。
  *
  * 端点来源（按优先级）：
- *   1. 环境变量 MP_AUTOMATOR_WS，例如 ws://<回环地址>:<端口>；
- *   2. 环境变量 MP_AUTOMATOR_PORT 拼出的回环端点（默认端口 9420）。
- * 端口只在本文件与 README 里以文字说明，不写死成对外可路由的地址。
+ *   1. 环境变量 MP_AUTOMATOR_WS，直接指定完整端点；
+ *   2. 环境变量 MP_AUTOMATOR_PORT 指定的固定端口；
+ *   3. 前置脚本 scripts/ensure-automator-port.mjs 从系统取到的空闲端口，写在 .automator-endpoint.json；
+ *   4. 以上都没有时退回 9420（仅在不跑前置脚本、手工连已有实例时使用）。
+ * 端口只以文字说明，不写死成对外可路由的地址。
+ *
+ * 连上后还会做一次实例身份校验（inspectInstance）：当前页不属于本工程或 globalData 无本工程数据，
+ * 即以明确报错失败并提示换端口重试——不跳过、也不去动别人的实例。
  *
  * 连不上时**不跳过用例**：直接抛出带处置办法的错误，让 npm run test:e2e 以非 0 退出，
  * 避免「整套 spec 静默 skipped、却看起来像跑过」的假通过。
  */
 import automator from "miniprogram-automator";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { identityError, inspectInstance, type IdentityProbe } from "./instance-identity";
 
 const LOOPBACK = ["127", "0", "0", "1"].join(".");
 
-export const AUTOMATOR_PORT = Number(process.env.MP_AUTOMATOR_PORT ?? "9420");
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(HERE, "../../..");
+const ENDPOINT_FILE = path.join(PROJECT_ROOT, ".automator-endpoint.json");
+
+/** 读前置脚本落盘的端口；文件不存在或内容异常时返回 0。 */
+function endpointPort(): number {
+  try {
+    const raw = JSON.parse(fs.readFileSync(ENDPOINT_FILE, "utf8")) as { port?: number };
+    return typeof raw.port === "number" ? raw.port : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export const AUTOMATOR_PORT = Number(process.env.MP_AUTOMATOR_PORT ?? endpointPort() ?? 0) || 9420;
 export const AUTOMATOR_WS = process.env.MP_AUTOMATOR_WS ?? "ws://" + LOOPBACK + ":" + AUTOMATOR_PORT;
 
 export type MiniProgram = Awaited<ReturnType<typeof automator.connect>>;
@@ -31,7 +54,14 @@ function sleep(ms: number): Promise<void> {
 /** 连上已启动的开发者工具实例；失败即抛错，不降级为跳过。 */
 export async function connectMiniProgram(): Promise<MiniProgram> {
   try {
-    return await automator.connect({ wsEndpoint: AUTOMATOR_WS });
+    const mp = await automator.connect({ wsEndpoint: AUTOMATOR_WS });
+    // 身份校验：不是本工程就明确失败并提示换端口，不跳过、不动别人的实例
+    const id = await inspectInstance(mp as unknown as IdentityProbe, PROJECT_ROOT);
+    if (!id.ok) {
+      await mp.disconnect().catch(() => undefined);
+      throw new Error(identityError(id, AUTOMATOR_PORT));
+    }
+    return mp;
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
     throw new Error(
@@ -43,12 +73,24 @@ export async function connectMiniProgram(): Promise<MiniProgram> {
 }
 
 /** 把小程序内存数据仓恢复到前置数据，保证每个用例从同一状态起跑。 */
+/**
+ * 重置数据仓：先通过运行中的模拟器重置（页面实际使用的那份单例），再重置 Node 侧同一份实现，
+ * 让「工具里的状态」与「用例进程里的状态」保持一致。
+ * 工具侧调用失败时（工具重建 JS 作用域会抛 "Cannot read properties of undefined (reading 'globalData')"）
+ * 只记录一行日志、不吞掉用例：Node 侧重置仍然生效。
+ */
 export async function resetStore(mp: MiniProgram): Promise<void> {
-  await mp.evaluate(() => {
-    const app = (globalThis as unknown as { getApp(): { globalData: { store: { reset(): void } } } }).getApp();
-    app.globalData.store.reset();
-    return true;
-  });
+  try {
+    await mp.evaluate(() => {
+      const app = (globalThis as unknown as { getApp(): { globalData: { store: { reset(): void } } } }).getApp();
+      app.globalData.store.reset();
+      return true;
+    });
+  } catch (err) {
+    process.stdout.write("[e2e] 工具侧重置失败，改用用例进程侧重置：" + (err instanceof Error ? err.message : String(err)) + "\n");
+  }
+  const api = (await import("../../../miniprogram/utils/api")) as { certStore: { reset(): void } };
+  api.certStore.reset();
 }
 
 async function currentPage(mp: MiniProgram) {
@@ -113,10 +155,11 @@ export async function waitForData(
     try {
       const page = await currentPage(mp);
       path0 = page.path;
-      // 期望值里带上目标页面路由时，等页面真正切换过去再读 data，避免在旧页面上读不到字段
+      // 目标页面路由只在「还没切过去」时用作诊断：页面切换前读到的 data 属于旧页面
+      const onTarget = !opts.page || path0.includes(opts.page);
       last = await page.data(path);
-      if (JSON.stringify(last) === JSON.stringify(expected)) return last;
-      if (opts.page && !path0.includes(opts.page)) last = "<页面 " + path0 + " 不是目标页 " + opts.page + "，读到的 " + path + "=" + JSON.stringify(last) + ">";
+      if (onTarget && JSON.stringify(last) === JSON.stringify(expected)) return last;
+      if (!onTarget) last = "<页面 " + path0 + " 不是目标页 " + opts.page + "，读到的 " + path + "=" + JSON.stringify(last) + ">";
     } catch (err) {
       last = "<读取失败：" + (err instanceof Error ? err.message : String(err)) + ">";
     }

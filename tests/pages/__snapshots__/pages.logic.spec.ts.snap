@@ -1,0 +1,155 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`页面逻辑快照（无 GUI） > AC1 申请页：不匹配场景渲染出待人工核对 1`] = `
+{
+  "authMode": "测试桩（固定虚构号码）",
+  "caseLabel": "手机号与企业联系人不匹配",
+  "caseType": "mismatch",
+  "companies": [
+    {
+      "id": "co-0001",
+      "name": "示例乙科技有限公司（虚构）",
+      "pinyinInitials": "slykj",
+      "siteId": "S-01",
+    },
+  ],
+  "coverageText": "",
+  "errorMsg": "",
+  "keyword": "示例乙",
+  "memberId": "mm-0002",
+  "phone": "13900000001",
+  "phoneMasked": "139****0001",
+  "position": "招商专员",
+  "rejectReasonInView": "",
+  "resultStatus": "pending_manual",
+  "resultTip": "已提交人工核对，预计 2 个工作日，请留意「我的」页状态",
+  "selectedCompanyId": "co-0001",
+  "selectedCompanyName": "示例乙科技有限公司（虚构）",
+  "stage": "pending",
+  "steps": [
+    {
+      "key": "authorize",
+      "label": "授权手机号",
+    },
+    {
+      "key": "company",
+      "label": "选择企业",
+    },
+    {
+      "key": "form",
+      "label": "填写职务",
+    },
+    {
+      "key": "done",
+      "label": "提交审核",
+    },
+  ],
+}
+`;
+
+exports[`页面逻辑快照（无 GUI） > AC1 申请页：匹配场景提交后渲染出审核中 1`] = `
+{
+  "authMode": "测试桩（固定虚构号码）",
+  "caseLabel": "手机号与企业联系人匹配",
+  "caseType": "matched",
+  "companies": [
+    {
+      "id": "co-0001",
+      "name": "示例乙科技有限公司（虚构）",
+      "pinyinInitials": "slykj",
+      "siteId": "S-01",
+    },
+  ],
+  "coverageText": "",
+  "errorMsg": "",
+  "keyword": "示例乙",
+  "memberId": "mm-0001",
+  "phone": "13900000000",
+  "phoneMasked": "139****0000",
+  "position": "招商主管",
+  "rejectReasonInView": "",
+  "resultStatus": "pending",
+  "resultTip": "审核中，预计 1 个工作日",
+  "selectedCompanyId": "co-0001",
+  "selectedCompanyName": "示例乙科技有限公司（虚构）",
+  "stage": "pending",
+  "steps": [
+    {
+      "key": "authorize",
+      "label": "授权手机号",
+    },
+    {
+      "key": "company",
+      "label": "选择企业",
+    },
+    {
+      "key": "form",
+      "label": "填写职务",
+    },
+    {
+      "key": "done",
+      "label": "提交审核",
+    },
+  ],
+}
+`;
+
+exports[`页面逻辑快照（无 GUI） > AC2 我的页：驳回原因原样回显，重新提交后回到审核中 1`] = `
+{
+  "badgeClass": "badge-rejected",
+  "canResubmit": true,
+  "caseLabel": "手机号与企业联系人匹配",
+  "caseType": "matched",
+  "certifiedAt": "",
+  "companyName": "示例乙科技有限公司（虚构）",
+  "memberId": "mm-0001",
+  "position": "招商主管",
+  "rejectReason": "职务与在职信息不符",
+  "status": "rejected",
+  "statusText": "已驳回",
+  "statusTip": "审核未通过，请按下方原因修改后重新提交",
+}
+`;
+
+exports[`页面逻辑快照（无 GUI） > AC2 我的页：驳回原因原样回显，重新提交后回到审核中 2`] = `
+{
+  "badgeClass": "badge-pending",
+  "canResubmit": false,
+  "caseLabel": "手机号与企业联系人匹配",
+  "caseType": "matched",
+  "certifiedAt": "",
+  "companyName": "示例乙科技有限公司（虚构）",
+  "memberId": "mm-0001",
+  "position": "招商主管",
+  "rejectReason": "",
+  "status": "pending",
+  "statusText": "审核中",
+  "statusTip": "审核中，预计 1 个工作日",
+}
+`;
+
+exports[`页面逻辑快照（无 GUI） > AC3 工作台：覆盖率渲染文本与构造数据一致 1`] = `
+{
+  "coverage": {
+    "certified": 5,
+    "rate": 0.4167,
+    "resignedExcluded": 3,
+    "total": 12,
+  },
+  "coverageBefore": "",
+  "coverageDelta": "",
+  "coverageText": "5 / 12 = 0.4167",
+  "filteredRows": [],
+  "rejectReason": "职务与在职信息不符",
+  "reviewMemberId": "",
+  "reviewable": false,
+  "rows": [],
+  "statusFilter": "pending",
+  "statusText": {
+    "certified": "已认证",
+    "pending": "审核中",
+    "pending_manual": "待人工核对",
+    "rejected": "已驳回",
+  },
+}
+`;

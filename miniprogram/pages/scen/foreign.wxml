@@ -1,0 +1,4 @@
+<view style="padding:48rpx 32rpx;">
+  <view style="font-size:36rpx;font-weight:600;">FOREIGN</view>
+  <view style="margin-top:16rpx;color:#666;font-size:26rpx;">本页只用于身份校验的反面验证。</view>
+</view>

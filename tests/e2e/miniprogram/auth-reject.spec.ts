@@ -29,14 +29,14 @@ afterAll(async () => {
 
 async function submitMatched(): Promise<void> {
   await mp.reLaunch("/pages/auth/index?case=matched");
-  await waitForData(mp, "stage", "authorize");
+  await waitForData(mp, "stage", "authorize", { page: "pages/auth/index" });
   await tap(mp, "#authorize");
-  await waitForData(mp, "stage", "company");
+  await waitForData(mp, "stage", "company", { page: "pages/auth/index" });
   await tap(mp, "#pick-co-0001");
-  await waitForData(mp, "stage", "form");
+  await waitForData(mp, "stage", "form", { page: "pages/auth/index" });
   await fill(mp, "#position", "招商主管");
   await tap(mp, "#submit-auth");
-  await waitForData(mp, "stage", "pending");
+  await waitForData(mp, "stage", "pending", { page: "pages/auth/index" });
 }
 
 describe("AC2 驳回原因回显与重新提交（miniprogram-automator connect）", () => {

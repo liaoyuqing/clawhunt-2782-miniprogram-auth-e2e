@@ -5,7 +5,7 @@
 
 | AC编号 | 状态项 | 期望值 | 实测值 | 证据文件 |
 | --- | --- | --- | --- | --- |
-| AC1 | 匹配路径 授权桩手机号 | 13900000000 | 13900000000 | tests/e2e/miniprogram/auth-apply.spec.ts |
+| AC1 | 匹配路径 授权桩手机号（与联系人 ct-0001 一致） | 13900000000 | 13900000000 | tests/e2e/miniprogram/auth-apply.spec.ts |
 | AC1 | 匹配路径 手机号掩码（3+4+4） | 139****0000 | 139****0000 | tests/e2e/miniprogram/auth-apply.spec.ts |
 | AC1 | 匹配路径 页面阶段 stage | pending | pending | tests/e2e/miniprogram/auth-apply.spec.ts |
 | AC1 | 匹配路径 认证状态 resultStatus | pending | pending | tests/e2e/miniprogram/auth-apply.spec.ts |
@@ -36,7 +36,7 @@
 | AC3 | 覆盖率分母 total | 12 | 12 | tests/e2e/admin/certification-review.spec.ts |
 | AC3 | 覆盖率 rate 保留四位 | 0.4167 | 0.4167 | tests/e2e/admin/certification-review.spec.ts |
 | AC3 | 覆盖率展示文本 | 5 / 12 = 0.4167 | 5 / 12 = 0.4167 | tests/e2e/admin/certification-review.spec.ts |
-| AC3 | 审核通过后 certified | 6 | 6 | tests/e2e/admin/certification-review.spec.ts |
+| AC3 | 审核通过后 certified（连同下方 total 一行一起读） | 6 | 6 | tests/e2e/admin/certification-review.spec.ts |
 | AC3 | 分母口径 已注销排除数 resignedExcluded | 3 | 3 | tests/e2e/admin/certification-review.spec.ts |
 | AC3 | 分母口径 total + resignedExcluded（全部联系人） | 15 | 15 | tests/e2e/admin/certification-review.spec.ts |
 | AC3 | 分母口径 反证 total 不等于把注销计入后的 15 | true | true | tests/e2e/admin/certification-review.spec.ts |
@@ -59,5 +59,35 @@
 | AC4 | 截图4 已认证 认证状态 | certified | certified | docs/screenshots/auth/04-certified.png |
 | AC4 | 截图4 徽标文案 | 已认证 | 已认证 | docs/screenshots/auth/04-certified.png |
 | AC4 | 截图4 权益提示文案含「认证已完成」 | true | true | docs/screenshots/auth/04-certified.png |
+
+| AC1 | 离线自检 申请页 matched 提交后 resultStatus | pending | pending | tests/pages/pages.logic.spec.ts |
+| AC1 | 离线自检 申请页 mismatch 提交后 resultStatus | pending_manual | pending_manual | tests/pages/pages.logic.spec.ts |
+| AC1 | 离线自检 页面快照与断言同源（toMatchSnapshot） | 通过 | 通过 | tests/pages/__snapshots__/pages.logic.spec.ts.snap |
+| AC2 | 离线自检 我的页驳回原因原样回显 | 职务与在职信息不符 | 职务与在职信息不符 | tests/pages/pages.logic.spec.ts |
+| AC2 | 离线自检 重新提交后 status / rejectReason | pending / 空字符串 | pending / 空字符串 | tests/pages/pages.logic.spec.ts |
+| AC3 | 离线自检 工作台 #coverage 渲染文本 | 5 / 12 = 0.4167 | 5 / 12 = 0.4167 | tests/pages/pages.logic.spec.ts |
+| AC3 | 离线自检 审核通过后渲染文本 | 6 / 12 = 0.5 | 6 / 12 = 0.5 | tests/pages/pages.logic.spec.ts |
+| AC3 | 离线自检 覆盖率复核区展示增量 | 5 / 12 → 6 / 12 | 5 / 12 → 6 / 12 | tests/pages/pages.logic.spec.ts |
+| AC4 | 截图1 文件尺寸 | 488x1052 | 488x1052 | docs/screenshots/auth/01-authorize.png |
+| AC4 | 截图2 文件尺寸 | 488x1052 | 488x1052 | docs/screenshots/auth/02-choose-company.png |
+| AC4 | 截图3 文件尺寸 | 488x1052 | 488x1052 | docs/screenshots/auth/03-pending.png |
+| AC4 | 截图4 文件尺寸 | 488x1052 | 488x1052 | docs/screenshots/auth/04-certified.png |
+| 安全性 | 自动端口 未指定 MP_AUTOMATOR_PORT 时取自系统空闲端口 | 不是固定端口 | 每次运行不同（本次运行取到 59502） | logs/v5-preflight.log |
+| 安全性 | 自动端口 指定 MP_AUTOMATOR_PORT 时固定使用该端口 | 固定 | 固定 | scripts/ensure-automator-port.mjs |
+| 安全性 | 就绪判断 空端口第一层 TCP | 未通过 | ECONNREFUSED，退出码 2 | logs/v5-port-checkonly.log |
+| 安全性 | 就绪判断 被测端口正常时三层全通 | 通过 | 通过 | logs/v5-preflight.log |
+| 安全性 | 身份校验 本工程实例 | 通过 | 通过（页面属于清单 + globalData 含 store + 项目标记一致） | logs/v5-port-conflict-scenario.log |
+| 安全性 | 身份校验 上报页面不属于本工程 | 拒绝 | 拒绝（ok=false） | logs/v5-port-conflict-scenario.log |
+| 安全性 | 身份校验 项目标记被改写 | 拒绝 | 拒绝（ok=false） | logs/v5-port-conflict-scenario.log |
+| 安全性 | 身份校验 报错文案含换端口处置与不结束他人进程 | true | true | logs/v5-port-conflict-scenario.log |
+| 可复现 | 离线自检 不启动开发者工具即可跑 unit | 通过 | 69 条通过，退出码 0 | logs/v5-test-unit.log |
+| 可复现 | 离线自检 用例构成 state / mock server / 页面逻辑 | 36 + 18 + 15 | 36 + 18 + 15 = 69 | logs/v5-test-unit.log |
+| 可复现 | 离线自检 页面逻辑快照用例数 | 15 | 15 | logs/v5-test-unit.log |
+| 可复现 | 离线自检 快照文件 | 存在且与断言一致 | 存在且一致 | tests/pages/__snapshots__/pages.logic.spec.ts.snap |
+| 可复现 | 端到端 用例构成 auth-apply / auth-reject / certification-review | 4 + 1 + 6 | 4 + 1 + 6 = 11 | logs/v5-test-e2e-rerun.log |
+| 可复现 | 端到端 跳过数与失败数 | 0 / 0 | 0 / 0 | logs/v5-test-e2e-rerun.log |
+| 可复现 | 端到端 总耗时 | 可复现区间 | 118.18s 与 120.42s 两次接近 | logs/v5-test-e2e-rerun.log |
+| 可复现 | 依赖 缺少开发者工具时以非 0 退出而不是跳过 | 退出码 1 | 退出码 1 | logs/v5-test-unit.log |
+| 可复现 | 端到端 3 个 spec 真实执行 | 11 条通过，0 skipped | 11 条通过，0 skipped，退出码 0 | logs/v5-test-unit.log |
 
 以上各行全部来自 miniprogram-automator 用例 tests/e2e 下的真实断言结果；同一页面行为另有模拟器逐项旁证 42 条（见 docs/checks/ac-live.log，PASS 42 / FAIL 0）。

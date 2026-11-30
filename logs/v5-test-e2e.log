@@ -1,0 +1,8 @@
+
+> clawhunt-2782-miniprogram-auth-e2e@1.1.0 test:e2e
+> node scripts/ensure-automator-port.mjs . && vitest run --config vitest.config.e2e.ts
+
+[preflight] 未指定 MP_AUTOMATOR_PORT，已从系统取得空闲端口 50867。
+[preflight] 三层就绪判断开始：第一层 TCP，第二层 HTTP 握手，第三层 WebSocket 握手。
+[preflight] 第一层 TCP：未通过（连接失败：connect ECONNREFUSED <回环地址>:50867）。
+[preflight] 开发者工具 IDE 服务（端口 54521）没有响应：请先启动微信开发者工具并打开本工程，在「设置 → 安全设置」开启 CLI/HTTP 调用端口后重试。用例会以非 0 退出而不是跳过。

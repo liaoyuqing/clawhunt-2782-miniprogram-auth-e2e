@@ -29,7 +29,8 @@ const CASES: Record<string, CaseConfig> = {
 
 const DEFAULT_COMPANY_KEYWORD = "示例乙";
 
-Page({
+/** 页面定义：导出给无 GUI 的页面逻辑快照自检复用；运行时注册仍靠下面的 Page() 调用。 */
+export const authPageDefinition: MpPageDefinition = {
   data: {
     caseType: "matched",
     caseLabel: CASES.matched.label,
@@ -191,4 +192,9 @@ Page({
   goConsole() {
     wx.navigateTo({ url: "/pages/console/certifications/index" });
   }
-});
+};
+
+
+export const pageDefinition = authPageDefinition;
+
+Page(authPageDefinition);

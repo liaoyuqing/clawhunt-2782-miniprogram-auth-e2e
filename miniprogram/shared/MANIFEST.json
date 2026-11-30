@@ -1,4 +1,6 @@
 {
+  "projectId": "clawhunt-2782-miniprogram-auth-e2e",
+  "projectIdNote": "本工程运行时标记：app.ts 把它挂到 getApp().__project__，自动化连接据此校验实例身份",
   "generatedBy": "scripts/sync-shared.mjs",
   "source": [
     {
@@ -20,6 +22,10 @@
     {
       "from": "mock/router.ts",
       "to": "miniprogram/shared/data/router.ts"
+    },
+    {
+      "from": "src/auth/bridge.ts",
+      "to": "miniprogram/shared/auth/bridge.ts"
     }
   ]
 }

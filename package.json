@@ -1,19 +1,23 @@
 {
   "name": "clawhunt-2782-miniprogram-auth-e2e",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "会员空间平台 · 小程序会员认证申请到员工审核通过的端到端用例工程（全部虚构数据）",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "sync:shared": "node scripts/sync-shared.mjs",
     "test": "vitest run",
-    "test:unit": "vitest run tests/unit tests/api",
+    "test:unit": "vitest run tests/unit tests/api tests/pages",
     "preflight:e2e": "node scripts/ensure-automator-port.mjs .",
     "test:e2e": "node scripts/ensure-automator-port.mjs . && vitest run --config vitest.config.e2e.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p miniprogram/tsconfig.json",
     "mock": "tsx mock/serve.ts",
-    "report:ac": "node scripts/report-ac-states.mjs"
+    "report:ac": "node scripts/report-ac-states.mjs",
+    "test:page": "vitest run tests/pages",
+    "test:offline": "npm run test:unit"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

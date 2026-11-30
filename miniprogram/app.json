@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/auth/index",
+    "pages/auth/conflict",
     "pages/mine/index",
     "pages/console/certifications/index"
   ],

@@ -8,7 +8,7 @@
  * 第 4 条「pending → certified」把主验收链自己走完：提交 → 「我的」页 pending →
  * 工作台点通过 → 重新进入「我的」页 certified，并断言认证企业全名与认证时间都已落值。
  */
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 import {
   connectMiniProgram,
   resetStore,
@@ -39,17 +39,22 @@ afterAll(async () => {
 /** 从授权页一路提交到出结果：所有操作都是真实事件，不绕过判定。 */
 async function submitFromAuthorize(caseType: "matched" | "mismatch"): Promise<void> {
   await mp.reLaunch("/pages/auth/index?case=" + caseType);
-  await waitForData(mp, "stage", "authorize");
+  await waitForData(mp, "stage", "authorize", { page: "pages/auth/index" });
   await tap(mp, "#authorize");
-  await waitForData(mp, "stage", "company");
+  await waitForData(mp, "stage", "company", { page: "pages/auth/index" });
   await tap(mp, "#pick-co-0001");
-  await waitForData(mp, "stage", "form");
+  await waitForData(mp, "stage", "form", { page: "pages/auth/index" });
   await fill(mp, "#position", "招商主管");
   await tap(mp, "#submit-auth");
-  await waitForData(mp, "stage", "pending");
+  await waitForData(mp, "stage", "pending", { page: "pages/auth/index" });
 }
 
 describe("AC1 小程序端认证申请状态（miniprogram-automator connect）", () => {
+  // 用例之间共享同一个数据仓，每条开头都重置，避免上一条留下的 pending/certified 影响下一条
+  beforeEach(async () => {
+    await resetStore(mp);
+  });
+
   it("matched：授权→选企业→填职务→提交后进入 pending", async () => {
     await resetStore(mp);
     await submitFromAuthorize("matched");
@@ -69,6 +74,9 @@ describe("AC1 小程序端认证申请状态（miniprogram-automator connect）"
   });
 
   it("跨页读真实状态：两个会员的「我的」页状态与徽标一致", async () => {
+    // 两个会员都要先提交，各自的申请才会落进数据仓（每条用例开头已重置过数据仓）
+    await submitFromAuthorize("matched");
+    await submitFromAuthorize("mismatch");
     // 同一份数据仓此时已分别写入 mm-0001（pending）与 mm-0002（pending_manual）
     await mp.reLaunch("/pages/mine/index?member_id=mm-0001");
     await waitForData(mp, "status", "pending", { page: "pages/mine/index" });

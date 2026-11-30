@@ -7,7 +7,8 @@
 import { approveCert, getCoverage, listCertifications, rejectCert } from "../../../utils/api";
 import { REJECT_REASON, SITE_ID } from "../../../shared/data/seed";
 
-Page({
+/** 页面定义：导出给无 GUI 的页面逻辑快照自检复用；运行时注册仍靠下面的 Page() 调用。 */
+export const pageDefinition: MpPageDefinition = {
   data: {
     statusFilter: "pending",
     rows: [] as Array<Record<string, string>>,
@@ -15,6 +16,11 @@ Page({
     coverage: { certified: 0, total: 0, rate: 0, resignedExcluded: 0 },
     coverageText: "",
     rejectReason: REJECT_REASON,
+    /** 覆盖率复核：有「待复核的申请记录」时才可用，避免拿已有数据的会员重复审核去抬高指数 */
+    reviewMemberId: "",
+    reviewable: false,
+    coverageBefore: "",
+    coverageDelta: "",
     actionTip: "",
     statusText: {
       pending: "审核中",
@@ -28,6 +34,8 @@ Page({
     const statusFilter = query.status || "pending";
     this.setData({ statusFilter });
     this.refresh();
+    const pendingRows = this.data.rows.filter((r) => r.status === "pending" || r.status === "pending_manual");
+    this.setData({ reviewMemberId: pendingRows.length > 0 ? pendingRows[0].memberId : "", reviewable: pendingRows.length > 0 });
   },
 
   refresh() {
@@ -48,9 +56,14 @@ Page({
 
   onApprove(e: { currentTarget: { dataset: { memberid: string } } }) {
     const memberId = e.currentTarget.dataset.memberid;
+    const before = this.data.coverageText;
     const res = approveCert(memberId);
-    this.setData({ actionTip: res.body.ok ? "已审核通过：" + memberId : "审核失败：" + (res.body.errorCode ?? "") });
+    this.setData({
+      actionTip: res.body.ok ? "已审核通过：" + memberId : "审核失败：" + (res.body.errorCode ?? ""),
+      coverageBefore: before
+    });
     this.refresh();
+    this.setData({ coverageDelta: before + " → " + this.data.coverageText });
   },
 
   onReject(e: { currentTarget: { dataset: { memberid: string } } }) {
@@ -63,4 +76,6 @@ Page({
   onReasonInput(e: { detail: { value: string } }) {
     this.setData({ rejectReason: e.detail.value });
   }
-});
+};
+
+Page(pageDefinition);

@@ -37,9 +37,11 @@ const STATUS_TIP: Record<string, string> = {
   rejected: "审核未通过，请按下方原因修改后重新提交"
 };
 
-Page({
+/** 页面定义：导出给无 GUI 的页面逻辑快照自检复用；运行时注册仍靠下面的 Page() 调用。 */
+export const pageDefinition: MpPageDefinition = {
   data: {
     memberId: "mm-0001",
+    caseType: "matched",
     caseLabel: "",
     status: "none",
     statusText: "未认证",
@@ -58,7 +60,7 @@ Page({
     const caseType = query.case && CASES[query.case] ? query.case : "matched";
     const config = CASES[caseType] ?? CASES.matched;
     const memberId = query.member_id || config.memberId;
-    this.setData({ memberId, caseLabel: config.label });
+    this.setData({ memberId, caseType, caseLabel: config.label });
     if (query.stage) this.advanceTo(query.stage, config.matched);
     this.refresh();
   },
@@ -117,7 +119,8 @@ Page({
   onResubmit() {
     if (this.data.resubmitting) return;
     this.setData({ resubmitting: true, resubmitTip: "" });
-    const res = resubmitCert(this.data.memberId, this.data.position || "招商主管");
+    // 原样提交会员填写过的职务；没有就留空，交给服务端沿用申请时记录的值（不替会员编造职务）
+    const res = resubmitCert(this.data.memberId, this.data.position);
     if (!res.body.ok) {
       this.setData({ resubmitting: false, resubmitTip: "重新提交失败，请稍后再试" });
       return;
@@ -128,6 +131,8 @@ Page({
   },
 
   goAuth() {
-    wx.redirectTo({ url: "/pages/auth/index?case=" + this.data.memberId });
+    wx.redirectTo({ url: "/pages/auth/index?case=" + this.data.caseType });
   }
-});
+};
+
+Page(pageDefinition);

@@ -41,9 +41,13 @@ export class CertStore {
   private manualReviews: ManualReviewRecord[] = [];
   private seq = 0;
   private now: () => string;
+  private readonly clockFactory: () => () => string;
 
   constructor(now?: () => string) {
-    this.now = now ?? makeClock();
+    // 时钟工厂在构造时固定下来；reset() 用它重建时钟，让每个用例都从同一时刻开始，
+    // certified_at 之类的断言既精确又可重复（此前 reset 里判空，导致时钟跨用例一路前进）。
+    this.clockFactory = now ? () => now : () => makeClock();
+    this.now = this.clockFactory();
     this.reset();
   }
 
@@ -55,7 +59,7 @@ export class CertStore {
     this.auditLogs = [];
     this.manualReviews = [];
     this.seq = 0;
-    this.now = this.now ?? makeClock();
+    this.now = this.clockFactory();
   }
 
   snapshot(): StoreSnapshot {
